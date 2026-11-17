@@ -1,0 +1,35 @@
+@startuml
+title Modular monolith — deployment diagram
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+node "Student laptop / workstation" {
+ node "Browser process" {
+ artifact "Angular application\nexecuted in browser" as UI
+}
+ node "Angular dev server\n127.0.0.1:4200" as Front {
+ artifact "Frontend JS / CSS / HTML" as Assets
+}
+ node "Java process\n127.0.0.1:8080" as Java {
+ artifact "recruitment.jar\nEmbedded Tomcat + all feature modules" as App
+}
+ node "Existing MySQL server\n127.0.0.1:3306" {
+ database "recruitment_platform\nproject account only" as DB
+}
+ folder "web_app/storage/cvs\nprivate local disk" as CV
+}
+UI --> Front : HTTP static assets\nand /api requests
+Front --> Java : development /api proxy\nHTTP on loopback
+App --> DB : JDBC / SQL
+App --> CV : filesystem\ngenerated storage keys
+note bottom of Java
+ Current Q5 local topology; one backend deployable.
+ Stop Java: API and reminder task stop together.
+ No direct browser connection to DB or CV directory.
+end note
+
+@enduml

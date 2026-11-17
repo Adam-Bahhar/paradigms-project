@@ -1,0 +1,157 @@
+@startuml
+title Use case 1 — Candidate submits a job application
+autonumber
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+hide footbox
+actor Candidate
+boundary "Angular application" as UI
+control "Spring Security\nsession + CSRF" as Security
+boundary "RecruitmentApi\napplication endpoint" as API
+control ApplicationService as Service
+participant ProfileCompleteHandler as Profile
+participant JobOpenHandler as Open
+participant DuplicateApplicationHandler as Duplicate
+participant RecruitmentRepositories as Repo
+database MySQL as DB
+control "Transaction synchronization" as Tx
+participant RecruitmentEventPublisher as Publisher
+participant RecruiterNotificationObserver as RecruiterObserver
+participant CandidateNotificationObserver as CandidateObserver
+control NotificationService as Notifications
+
+Candidate -> UI : Submit application with optional cover letter
+activate UI
+UI -> Security : POST /api/jobs/{id}/applications\nsession cookie + CSRF token + input
+activate Security
+break Missing/expired session, non-candidate role, or invalid CSRF
+ Security --> UI : 401 unauthenticated / 403 forbidden
+ UI --> Candidate : Show login or permission error
+end
+Security -> API : Forward authenticated candidate request
+activate API
+API -> API : Validate request DTO\n(actor comes from authenticated principal)
+break Malformed or invalid request fields
+ API --> UI : 400 with field errors
+ UI --> Candidate : Show errors; no submission
+end
+API -> Service : submit(jobId, input)
+activate Service
+Service -> Tx : Begin business transaction
+Service -> Repo : Load candidate, current CV, and job
+activate Repo
+Repo -> DB : SELECT candidate/profile/CV/job
+DB --> Repo : Records or absent job
+Repo --> Service : CandidateProfile, CvDocument, JobPosting
+deactivate Repo
+break Job missing or inaccessible
+ Service -> Tx : Roll back
+ Service --> API : Not-found error
+ API --> UI : 404
+ UI --> Candidate : Job unavailable
+end
+Service -> Service : Build ApplicationSubmissionContext\n(candidate, job, cv, clock.instant())
+Service -> Profile : handle(context)
+activate Profile
+break Required profile details or current CV missing
+ Profile --> Service : Validation error; no forwarding
+ Service -> Tx : Roll back
+ Service --> API : Incomplete-profile error
+ API --> UI : 400 with actionable message
+ UI --> Candidate : Complete profile/upload CV
+end
+Profile -> Open : handle(context)
+activate Open
+break Job not PUBLISHED or now >= deadline
+ Open --> Service : Unavailable-job error; stop chain
+ Service -> Tx : Roll back
+ Service --> API : Invalid-state conflict
+ API --> UI : 409 job unavailable
+ UI --> Candidate : Refresh job listing
+end
+Open -> Duplicate : handle(context)
+activate Duplicate
+Duplicate -> Repo : existsApplication(candidateId, jobId)
+Repo -> DB : SELECT existence by candidate/job
+DB --> Repo : true / false
+Repo --> Duplicate : exists
+break Application already exists
+ Duplicate --> Service : Duplicate error; stop chain
+ Service -> Tx : Roll back
+ Service --> API : Conflict
+ API --> UI : 409 already applied
+ UI --> Candidate : Link to existing application
+end
+Duplicate --> Open : Validation passed
+deactivate Duplicate
+Open --> Profile : Validation passed
+deactivate Open
+Profile --> Service : All checks passed
+deactivate Profile
+Service -> Service : Create SUBMITTED application\nCapture profile snapshot + submitted CV reference
+Service -> Repo : save(application); save(initial history)
+Repo -> DB : INSERT application + history atomically\nUNIQUE(candidate_id, job_id)
+DB --> Repo : Saved IDs / constraint failure
+Repo --> Service : Persisted application / error
+break Racing duplicate or database failure
+ Service -> Tx : Roll back application and history
+ note over Service, Publisher : No after-commit event is dispatched on rollback.
+ Service --> API : Conflict or persistence error
+ API --> UI : 409 duplicate / generic 500 failure
+ UI --> Candidate : Show clear failure; no partial application
+end
+Service -> Tx : Register after-commit callback\nApplicationSubmitted event (IDs/display data)
+Service -> Tx : Commit application + initial history
+activate Tx
+break Commit fails
+ Tx --> Service : Transaction failure; callback not invoked
+ Service --> API : Persistence error
+ API --> UI : Generic 500; no success claim
+ UI --> Candidate : Submission failed
+end
+Tx -> Publisher : publish(ApplicationSubmitted) after commit
+activate Publisher
+Publisher -> RecruiterObserver : onEvent(event)
+activate RecruiterObserver
+RecruiterObserver -> Repo : findCompanyRecruiters(companyId)
+Repo -> DB : SELECT company recruiter user IDs
+DB --> Repo : Recipients
+Repo --> RecruiterObserver : Recipients
+loop Each current company recruiter
+ RecruiterObserver -> Notifications : create(recipientId, message, application target)
+ activate Notifications
+ Notifications -> Repo : save(notification) [new transaction]
+ Repo -> DB : INSERT in-app notification; COMMIT
+ DB --> Repo : Saved notification
+ Repo --> Notifications : Notification
+ Notifications --> RecruiterObserver : Created
+ deactivate Notifications
+end
+RecruiterObserver --> Publisher : Handled
+deactivate RecruiterObserver
+Publisher -> CandidateObserver : onEvent(event)
+activate CandidateObserver
+CandidateObserver --> Publisher : Ignore new-application event
+deactivate CandidateObserver
+note over Publisher, Notifications
+ Notification exceptions are isolated and logged;
+ committed application remains successful. No durable replay guarantee.
+end note
+Publisher --> Tx : Dispatch complete
+deactivate Publisher
+Tx --> Service : Commit complete
+deactivate Tx
+Service --> API : Application response DTO
+deactivate Service
+API --> UI : 201 Created + application ID/status
+deactivate API
+deactivate Security
+UI --> Candidate : Show submitted status and initial history
+deactivate UI
+note over Candidate, UI
+ Builder creates the job earlier; sorting Strategy is used while browsing.
+ This use case demonstrates the validation chain and Observer integration.
+end note
+@enduml

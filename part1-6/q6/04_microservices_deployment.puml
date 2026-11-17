@@ -1,0 +1,41 @@
+@startuml
+title REST-based microservices — deployment diagram (proposed)
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+node "Client browser" {
+ artifact "Angular application" as UI
+}
+node "Local demo host or deployment host" {
+ node "Web server / reverse proxy\nonly public entry point" as Edge {
+ artifact "Angular static build" as Assets
+}
+ node "Recruitment runtime\nindependent Java process" as R {
+ artifact "recruitment-service.jar" as RA
+}
+ node "Notification runtime\nindependent Java process\nprivate endpoint" as N {
+ artifact "notification-service.jar" as NA
+}
+ node "MySQL server\ncan share physical server for a small demo" {
+  database "recruitment schema\nrecruitment-only account" as RDB
+  database "notifications schema\nnotification-only account" as NDB
+ }
+ folder "Private CV volume\nowned by Recruitment Service" as CV
+}
+UI --> Edge : HTTPS if externally hosted\nHTTP only for local loopback demo
+Edge --> R : /api forwarding
+RA --> NA : private authenticated REST\ncreate/list/read commands
+RA --> RDB : JDBC
+NA --> NDB : JDBC
+RA --> CV : filesystem
+note bottom of N
+ Two deployable services with separate lifecycle and data ownership.
+ Docker packaging is future Q7 work, not delivered here.
+ Separate schemas/accounts are logical isolation, not separate failure domains.
+end note
+
+@enduml

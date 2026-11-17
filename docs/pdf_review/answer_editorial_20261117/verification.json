@@ -1,0 +1,50 @@
+[
+  {
+    "question": 1,
+    "text_pages": 1,
+    "diagram_pages": 0,
+    "readable_text": true,
+    "horizontal_overflow": false,
+    "diagram_content_preserved": true
+  },
+  {
+    "question": 2,
+    "text_pages": 3,
+    "diagram_pages": 0,
+    "readable_text": true,
+    "horizontal_overflow": false,
+    "diagram_content_preserved": true
+  },
+  {
+    "question": 3,
+    "text_pages": 2,
+    "diagram_pages": 1,
+    "readable_text": true,
+    "horizontal_overflow": false,
+    "diagram_content_preserved": true
+  },
+  {
+    "question": 4,
+    "text_pages": 2,
+    "diagram_pages": 2,
+    "readable_text": true,
+    "horizontal_overflow": false,
+    "diagram_content_preserved": true
+  },
+  {
+    "question": 5,
+    "text_pages": 4,
+    "diagram_pages": 0,
+    "readable_text": true,
+    "horizontal_overflow": false,
+    "diagram_content_preserved": true
+  },
+  {
+    "question": 6,
+    "text_pages": 7,
+    "diagram_pages": 6,
+    "readable_text": true,
+    "horizontal_overflow": false,
+    "diagram_content_preserved": true
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "route": "/jobs",
+    "violations": []
+  },
+  {
+    "route": "/login",
+    "violations": []
+  },
+  {
+    "route": "/register",
+    "violations": []
+  },
+  {
+    "route": "/candidate/profile",
+    "violations": []
+  },
+  {
+    "route": "/candidate/applications",
+    "violations": []
+  },
+  {
+    "route": "/notifications",
+    "violations": []
+  },
+  {
+    "route": "mobile navigation",
+    "violations": []
+  }
+]

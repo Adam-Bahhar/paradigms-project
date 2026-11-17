@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-17",
+  "container_build": "passed",
+  "java_unit_tests": 7,
+  "java_unit_failures": 0,
+  "browser_checks": 4,
+  "browser_failures": 0,
+  "restart_public_job_ids_preserved": true,
+  "public_jobs_after_workflow": 4,
+  "container_mysql": "8.4.13",
+  "runtime_java": "21.0.13",
+  "local_verification_url": "http://127.0.0.1:4300",
+  "physical_macos_tested": false
+}

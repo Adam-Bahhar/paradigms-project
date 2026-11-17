@@ -1,0 +1,52 @@
+name: paradigms-project
+services:
+  database:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: recruitment_platform
+      MYSQL_USER: recruitment_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env and set DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 25s
+    restart: unless-stopped
+  backend:
+    build:
+      context: ./web_app/backend
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      DB_URL: jdbc:mysql://database:3306/recruitment_platform?connectionTimeZone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USERNAME: recruitment_app
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      SPRING_PROFILES_ACTIVE: demo
+      CV_STORAGE_DIR: /app/storage/cvs
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - cv_data:/app/storage/cvs
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/api/jobs"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+  frontend:
+    build:
+      context: ./web_app/frontend
+    ports:
+      - "127.0.0.1:${WEB_PORT:-4200}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  mysql_data:
+  cv_data:

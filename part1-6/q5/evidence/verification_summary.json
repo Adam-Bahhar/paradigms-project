@@ -1,0 +1,30 @@
+{
+  "java": [
+    {
+      "name": "ro.fils.recruitment.PatternTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "ro.fils.recruitment.RecruitmentIT",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "browser": {
+    "tests": 5,
+    "failures": 0
+  },
+  "checks": {
+    "q1_q4_preserved_files": 22,
+    "backend_build": "passed",
+    "frontend_build": "passed",
+    "http_smoke": "passed",
+    "restart_persistence": "passed",
+    "production_frontend_dependency_audit": "0 vulnerabilities at check time"
+  }
+}

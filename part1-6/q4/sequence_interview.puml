@@ -1,0 +1,166 @@
+@startuml
+title Use case 2 — Recruiter advances an applicant and schedules an interview
+autonumber
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+hide footbox
+actor Recruiter
+boundary "Angular application" as UI
+control "Spring Security\nsession + CSRF" as Security
+boundary "RecruitmentApi\napplication/interview endpoints" as API
+control ApplicationService as Applications
+control InterviewService as Interviews
+participant RecruitmentRepositories as Repo
+database MySQL as DB
+control "Transaction synchronization" as Tx
+participant RecruitmentEventPublisher as Publisher
+participant CandidateNotificationObserver as Observer
+control NotificationService as Notifications
+
+Recruiter -> UI : Move SCREENING application to INTERVIEW
+UI -> Security : PATCH /api/applications/{id}/status\n{target: INTERVIEW, version}; session + CSRF
+activate Security
+break Unauthenticated, wrong role, or invalid CSRF
+ Security --> UI : 401 / 403
+ UI --> Recruiter : Login/permission error
+end
+Security -> API : Authenticated recruiter request
+activate API
+API -> API : Validate DTO; derive actor from principal
+break Invalid request DTO
+ API --> UI : 400 with field errors
+end
+API -> Applications : changeStatus(id, INTERVIEW, version)
+activate Applications
+Applications -> Tx : Begin transaction A
+Applications -> Repo : Load application, job company, actor membership
+Repo -> DB : SELECT application and ownership data
+DB --> Repo : Records
+Repo --> Applications : Application and membership
+break Missing application or foreign company
+ Applications -> Tx : Roll back A
+ Applications --> API : Not found / forbidden
+ API --> UI : 404 / 403
+ UI --> Recruiter : No changes permitted
+end
+Applications -> Applications : Check expected version and allowed transition\nSCREENING -> INTERVIEW
+break Stale version or invalid transition
+ Applications -> Tx : Roll back A
+ Applications --> API : Conflict
+ API --> UI : 409; reload application
+end
+Applications -> Repo : save(changed application); save(history)
+Repo -> DB : UPDATE with version predicate; INSERT history
+DB --> Repo : Success / stale-write error
+Repo --> Applications : Saved / error
+break Optimistic conflict or persistence failure
+ Applications -> Tx : Roll back A; no event
+ Applications --> API : Conflict / database error
+ API --> UI : 409 / generic 500
+end
+Applications -> Tx : Register ApplicationStatusChanged after commit
+Applications -> Tx : Commit A
+break Commit A fails
+ Tx --> Applications : Commit error; no callback
+ Applications --> API : Persistence error
+ API --> UI : Generic 500; status not confirmed
+end
+ref over Tx, Notifications
+ After commit: publish ApplicationStatusChanged;
+ candidate observer creates notification in a new transaction.
+ Detailed dispatch appears below for the interview event.
+end ref
+Tx --> Applications : A committed
+Applications --> API : Updated application DTO/version
+deactivate Applications
+API --> UI : 200 status INTERVIEW
+deactivate API
+deactivate Security
+UI --> Recruiter : Show updated stage and scheduling form
+
+== Separate HTTP request / separate transaction ==
+Recruiter -> UI : Enter future start/end, zone, mode and meeting details
+UI -> Security : POST /api/applications/{id}/interviews\nsession + CSRF + schedule input
+activate Security
+break Session expired, wrong role, or invalid CSRF
+ Security --> UI : 401 / 403; application remains INTERVIEW
+end
+Security -> API : Authenticated recruiter request
+activate API
+API -> API : Validate request shape/required fields
+break Invalid request DTO
+ API --> UI : 400 field errors; stage remains INTERVIEW
+end
+API -> Interviews : schedule(applicationId, input)
+activate Interviews
+Interviews -> Tx : Begin transaction B
+Interviews -> Repo : Load current application and company membership
+Repo -> DB : SELECT current application + ownership
+DB --> Repo : Records
+Repo --> Interviews : Application and membership
+break Missing record or company access denied
+ Interviews -> Tx : Roll back B
+ Interviews --> API : Not found / forbidden
+ API --> UI : 404 / 403
+end
+Interviews -> Interviews : Recheck stage = INTERVIEW\nstart > now; end > start; valid zone/mode details
+break Invalid stage, dates, zone, link or location
+ Interviews -> Tx : Roll back B
+ Interviews --> API : Business validation error
+ API --> UI : 409 stage conflict / 400 invalid schedule
+ UI --> Recruiter : Correct form; prior stage change is retained
+end
+Interviews -> Repo : Save SCHEDULED interview\nassigned recruiter; scheduleVersion = 1
+Repo -> DB : INSERT interview; check application version\nso concurrent terminal transition cannot be missed
+DB --> Repo : Saved / concurrency error
+Repo --> Interviews : Interview / error
+break Concurrent application change or persistence error
+ Interviews -> Tx : Roll back B; no interview event
+ Interviews --> API : Conflict / persistence error
+ API --> UI : 409 / generic 500
+end
+Interviews -> Tx : Register InterviewScheduled after-commit event
+Interviews -> Tx : Commit B
+activate Tx
+break Commit B fails
+ Tx --> Interviews : Commit error; no callback
+ Interviews --> API : Persistence error
+ API --> UI : Generic 500; prior status transaction unaffected
+end
+Tx -> Publisher : publish(InterviewScheduled) after commit
+activate Publisher
+Publisher -> Observer : onEvent(event)
+activate Observer
+Observer -> Notifications : create(candidateUserId, schedule message, interview target)
+activate Notifications
+Notifications -> Repo : save(notification) [new transaction]
+Repo -> DB : INSERT candidate notification; COMMIT
+DB --> Repo : Saved
+Repo --> Notifications : Notification
+Notifications --> Observer : Created
+deactivate Notifications
+Observer --> Publisher : Handled
+deactivate Observer
+note over Publisher, Notifications
+ All registered subscribers receive the event; recruiter observer ignores
+ this type (omitted lifeline for readability). Delivery errors are isolated,
+ logged, and cannot undo the committed interview. In-app only.
+end note
+Publisher --> Tx : Dispatch complete
+deactivate Publisher
+Tx --> Interviews : B committed
+deactivate Tx
+Interviews --> API : Interview response DTO
+deactivate Interviews
+API --> UI : 201 Created
+deactivate API
+deactivate Security
+UI --> Recruiter : Show scheduled interview
+note over UI, Interviews
+ Candidate sees scheduling details via an authorized read, never private feedback.
+ Reminder scheduler later handles upcoming schedules; not part of this request.
+ If transaction B fails, transaction A is not rolled back.
+end note
+@enduml

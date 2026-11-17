@@ -1,0 +1,30 @@
+[
+  {
+    "route": "/recruiter/company",
+    "violations": []
+  },
+  {
+    "route": "/recruiter/jobs/new",
+    "violations": []
+  },
+  {
+    "route": "/recruiter/applications",
+    "violations": []
+  },
+  {
+    "route": "/interviews",
+    "violations": []
+  },
+  {
+    "route": "/account",
+    "violations": []
+  },
+  {
+    "route": "applicant preview",
+    "violations": []
+  },
+  {
+    "route": "rejection confirmation",
+    "violations": []
+  }
+]

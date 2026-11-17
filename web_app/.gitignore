@@ -1,0 +1,10 @@
+.local.env
+.backups/
+storage/
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+*.log
+frontend/test-results/
+frontend/playwright-report/

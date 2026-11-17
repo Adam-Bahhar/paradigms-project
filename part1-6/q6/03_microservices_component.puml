@@ -1,0 +1,41 @@
+@startuml
+title REST-based microservices — component diagram (proposed)
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+component "Angular UI" as UI
+package "Recruitment Service — independent deployable" {
+ component "Public REST facade\nsession / CSRF / authorization\nnotification inbox proxy" as API
+ component "Identity / Company / Profiles / Jobs\nApplications / Interviews\nBuilder / Strategy / validation chain" as Core
+ component "Observer notification adapter\nafter-commit HTTP dispatcher" as Adapter
+ component "Reminder eligibility scheduler" as Scheduler
+}
+package "Notification Service — independent deployable" {
+ component "Internal authenticated REST API\ncreate notification / list by trusted recipient\nread state / unread count" as NotifyAPI
+ component "Notification persistence\nidempotency by request ID" as Notify
+}
+database "Recruitment-owned MySQL schema\nusers / jobs / applications / interviews" as RDB
+database "Notification-owned MySQL schema\ninbox / read state / request IDs" as NDB
+folder "Recruitment-owned private CV storage" as CV
+UI --> API : HTTP JSON / multipart
+API --> Core
+Core --> RDB : local transactions
+Core --> CV
+Core --> Adapter : local event after commit
+Scheduler --> RDB : source-of-truth interview eligibility
+Scheduler --> Adapter : reminder command
+Adapter --> NotifyAPI : REST POST\nservice authentication + request ID
+API --> NotifyAPI : REST GET / mark-read\nrecipient derived from session
+NotifyAPI --> Notify
+Notify --> NDB : notification-local transaction
+note bottom of NotifyAPI
+ No browser-trusted recipient ID.
+ No shared-table queries or cross-schema foreign keys.
+ Recruitment success is not rolled back by notification outage.
+end note
+
+@enduml

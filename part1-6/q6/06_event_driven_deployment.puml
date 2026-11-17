@@ -1,0 +1,48 @@
+@startuml
+title Distributed event-driven architecture — deployment diagram (proposed)
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+node "Browser" {
+ artifact "Angular UI" as UI
+}
+node "Demo host / multiple hosts possible" {
+ node "Web server / reverse proxy" as Edge {
+ artifact "Angular static build" as Assets
+}
+ node "Recruitment Java runtime" as R {
+ artifact "recruitment-service.jar\nbusiness modules + outbox relay" as RA
+}
+ node "RabbitMQ runtime\nprivate messaging endpoint" as B {
+ queue "Durable notification queue\nretry / dead-letter queue" as Queue
+}
+ node "Notification Java runtime" as N {
+ artifact "notification-service.jar\nconsumer + projection / reminders + inbox" as NA
+}
+ node "MySQL runtime" {
+  database "Recruitment schema + outbox\nrecruitment account" as RDB
+  database "Notifications + processed events\nnotification account" as NDB
+ }
+ folder "Private CV volume" as CV
+ folder "Broker persistence volume" as BV
+}
+UI --> Edge : HTTPS externally / HTTP loopback locally
+Edge --> R : /api
+RA --> RDB : JDBC
+RA --> CV : filesystem
+RA --> B : AMQP(S) publication / confirms
+B --> NA : AMQP(S) delivery / acknowledgement
+NA --> NDB : JDBC
+B --> BV : durable broker state
+RA --> NA : authenticated REST for inbox reads\nnot for business-event delivery
+note bottom of B
+ Proposed separate runtime, not an installed Q6 broker.
+ Persistence volumes survive process restarts;
+ single-host deployment still has a common host failure point.
+end note
+
+@enduml

@@ -1,0 +1,44 @@
+@startuml
+title Distributed event-driven architecture — component diagram (proposed)
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+component "Angular UI" as UI
+package "Recruitment producer" {
+ component "REST facade + session / role authorization\nJobs / Applications / Interviews" as Core
+ component "Local domain events / Observer adapter" as Local
+ component "Outbox relay\nretry unconfirmed publications" as Relay
+}
+database "Recruitment MySQL\nbusiness records + outbox\none local commit" as RDB
+folder "Private CV storage" as CV
+queue "RabbitMQ\ndurable exchange + notification queue\nretry / dead-letter path" as Broker
+package "Notification consumer" {
+ component "Consumer\nevent ID deduplication\nversion-aware handling" as Consumer
+ component "Inbox + interview schedule projection\nreminder worker / notification service" as Notes
+ component "Internal inbox/read-state REST API" as Inbox
+}
+database "Notification MySQL\ninbox + processed event IDs\nlatest schedule versions" as NDB
+UI --> Core : synchronous commands / reads
+Core --> CV
+Core --> RDB : business change + outbox row\natomic local transaction
+Core --> Local : domain event description
+Local --> RDB : enqueue payload in same transaction
+Relay --> RDB : poll committed outbox
+Relay --> Broker : publish persistent event\nwait publisher confirmation
+Broker <--> Consumer : events / redelivery to consumer\nacknowledge after local commit to broker
+Consumer --> Notes
+Notes --> NDB : apply event + dedup record\nnotification-local transaction
+Core --> Inbox : authenticated inbox proxy\nsession-derived recipient
+Inbox --> NDB
+note bottom of Notes
+ Consumer may maintain schedule projection for reminders.
+ Duplicates and stale versions must be handled explicitly.
+ Eventual consistency can briefly show outdated schedules;
+ an in-process Observer alone is not this distributed style.
+end note
+
+@enduml

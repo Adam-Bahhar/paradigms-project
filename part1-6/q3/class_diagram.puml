@@ -1,0 +1,408 @@
+@startuml
+title Project 5 — Recruitment Platform | Integrated Design Class Diagram
+skinparam backgroundColor white
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 35
+skinparam ranksep 60
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam packageStyle rectangle
+hide empty members
+left to right direction
+
+package "Identity and profiles" #EFF5FA {
+class User <<entity>> {
+ -id: Long
+ -email: String
+ -passwordHash: String
+ -name: String
+ -role: Role
+}
+enum Role {
+ CANDIDATE
+ RECRUITER
+}
+class CandidateProfile <<entity>> {
+ -id: Long
+ -summary: String
+ -skills: String
+ -education: String
+ -experience: String
+ +isComplete(): boolean
+}
+class RecruiterProfile <<entity>> {
+ -id: Long
+}
+class Company <<entity>> {
+ -id: Long
+ -name: String
+ -description: String
+ -location: String
+ -website: String
+ -joinCodeHash: String
+}
+class CvDocument <<entity>> {
+ -id: Long
+ -storageKey: String
+ -originalName: String
+ -sizeBytes: long
+ -uploadedAt: Instant
+}
+class IdentityService <<service>> {
+ +register(input): User
+ +currentUser(): User
+}
+class CompanyService <<service>> {
+ +create(input): Company
+ +join(code: String): Company
+ +update(input): Company
+}
+class CandidateService <<service>> {
+ +updateProfile(input): CandidateProfile
+ +uploadCv(file): CvDocument
+ +downloadCv(id: Long): Resource
+}
+class CvStorageService <<service>> {
+ +storeValidatedPdf(file): String
+ +load(storageKey: String): Resource
+}
+User "1" -- "0..1" CandidateProfile : candidate account
+User "1" -- "0..1" RecruiterProfile : recruiter account
+User --> Role
+Company "0..1" -- "0..*" RecruiterProfile : membership
+CandidateProfile "1" -- "0..*" CvDocument : owns uploads
+CandidateProfile "0..1" --> "0..1" CvDocument : current CV
+IdentityService ..> User
+IdentityService ..> CandidateProfile
+IdentityService ..> RecruiterProfile
+CompanyService ..> Company
+CompanyService ..> RecruiterProfile
+CandidateService ..> CandidateProfile
+CandidateService ..> CvDocument
+CandidateService --> CvStorageService
+note "Role invariant: exactly one matching profile per user.\nRecruiter membership may be absent during onboarding.\nCV access requires candidate/company authorization." as IdentityRules
+IdentityRules .. User
+IdentityRules .. CvDocument
+}
+
+package "Jobs — Builder and Strategy" #EFF8F0 {
+class JobPosting <<entity>> {
+ -id: Long
+ -title: String
+ -description: String
+ -requirements: String
+ -location: String
+ -employmentType: String
+ -salaryMin: Decimal [0..1]
+ -salaryMax: Decimal [0..1]
+ -status: JobStatus
+ -publishedAt: Instant [0..1]
+ -deadline: Instant
+ -version: long
+ +publish(now: Instant): void
+ +close(): void
+ +isAvailable(now: Instant): boolean
+}
+enum JobStatus {
+ DRAFT
+ PUBLISHED
+ CLOSED
+}
+class JobPostingBuilder <<Builder>> {
+ -draft: JobPosting
+ +title(value: String): JobPostingBuilder
+ +description(value: String): JobPostingBuilder
+ +requirements(value: String): JobPostingBuilder
+ +location(value: String): JobPostingBuilder
+ +employmentType(value: String): JobPostingBuilder
+ +deadline(value: Instant): JobPostingBuilder
+ +salaryRange(min, max): JobPostingBuilder
+ +build(): JobPosting
+}
+class JobService <<service / Strategy context>> {
+ +createDraft(input): JobPosting
+ +update(id, input): JobPosting
+ +publish(id: Long): JobPosting
+ +close(id: Long): void
+ +search(filters, sort: JobSortOption): List<JobPosting>
+}
+interface JobSortStrategy <<Strategy>> {
+ +sort(jobs: List<JobPosting>): List<JobPosting>
+}
+class NewestFirstSortStrategy
+class DeadlineSoonestSortStrategy
+enum JobSortOption {
+ NEWEST
+ DEADLINE
+}
+NewestFirstSortStrategy ..|> JobSortStrategy
+DeadlineSoonestSortStrategy ..|> JobSortStrategy
+JobService --> JobSortStrategy : delegates selected ordering
+JobService ..> JobSortOption
+JobService ..> JobPostingBuilder : creates draft through
+JobPostingBuilder ..> JobPosting : builds
+JobService ..> JobPosting
+JobPosting --> JobStatus
+Company "1" -- "0..*" JobPosting : publishes
+RecruiterProfile "1" -- "0..*" JobPosting : authors
+note "BUILDER\nClient: JobService; builder: JobPostingBuilder; product: JobPosting.\nNamed construction, optional salary; publication validates separately." as BuilderNote
+BuilderNote .. JobService
+BuilderNote .. JobPostingBuilder
+BuilderNote .. JobPosting
+note "STRATEGY\nCommon sorting interface; newest publication descending or deadline ascending.\nID tie-breaker; filter first, sort before any pagination." as StrategyNote
+StrategyNote .. JobService
+StrategyNote .. JobSortStrategy
+StrategyNote .. NewestFirstSortStrategy
+StrategyNote .. DeadlineSoonestSortStrategy
+}
+
+package "Applications — validation chain" #FFF7E9 {
+class JobApplication <<entity>> {
+ -id: Long
+ -submittedProfileSnapshot: String
+ -coverLetter: String [0..1]
+ -status: ApplicationStatus
+ -submittedAt: Instant
+ -version: long
+ +transitionTo(target: ApplicationStatus): void
+}
+enum ApplicationStatus {
+ SUBMITTED
+ SCREENING
+ INTERVIEW
+ OFFERED
+ HIRED
+ REJECTED
+ WITHDRAWN
+}
+class ApplicationStatusHistory <<entity>> {
+ -id: Long
+ -oldStatus: ApplicationStatus [0..1]
+ -newStatus: ApplicationStatus
+ -changedAt: Instant
+ -reason: String [0..1]
+}
+class ApplicationService <<service / chain client>> {
+ +submit(jobId, input): JobApplication
+ +changeStatus(id, target, version): JobApplication
+ +withdraw(id, version): JobApplication
+ +listMine(): List<JobApplication>
+ +listCompanyApplicants(): List<JobApplication>
+}
+class ApplicationSubmissionContext <<value object>> {
+ +candidate: CandidateProfile
+ +job: JobPosting
+ +cv: CvDocument
+ +now: Instant
+}
+abstract class ApplicationValidationHandler <<Handler>> {
+ -next: ApplicationValidationHandler [0..1]
+ +setNext(handler): ApplicationValidationHandler
+ +handle(context: ApplicationSubmissionContext): void
+ #check(context: ApplicationSubmissionContext): void
+}
+class ProfileCompleteHandler {
+ #check(context): void
+}
+class JobOpenHandler {
+ #check(context): void
+}
+class DuplicateApplicationHandler {
+ #check(context): void
+}
+ApplicationValidationHandler <|-- ProfileCompleteHandler
+ApplicationValidationHandler <|-- JobOpenHandler
+ApplicationValidationHandler <|-- DuplicateApplicationHandler
+ApplicationValidationHandler "0..*" --> "0..1" ApplicationValidationHandler : next
+ApplicationValidationHandler ..> ApplicationSubmissionContext
+ApplicationService --> ApplicationValidationHandler : invokes chain head
+ApplicationService ..> ApplicationSubmissionContext
+ApplicationService ..> JobApplication
+ApplicationService ..> ApplicationStatusHistory
+JobApplication --> ApplicationStatus
+JobApplication "1" -- "1..*" ApplicationStatusHistory : ordered history
+User "1" -- "0..*" ApplicationStatusHistory : acting user
+CandidateProfile "1" -- "0..*" JobApplication : submits
+JobPosting "1" -- "0..*" JobApplication : receives
+CvDocument "1" -- "0..*" JobApplication : submitted CV retained
+note "CHAIN OF RESPONSIBILITY\nProfileCompleteHandler -> JobOpenHandler -> DuplicateApplicationHandler.\nhandle() checks, then forwards; failure stops submission.\nDB UNIQUE(candidate, job) also prevents concurrent duplicates." as ChainNote
+ChainNote .. ApplicationService
+ChainNote .. ApplicationSubmissionContext
+ChainNote .. ApplicationValidationHandler
+ChainNote .. ProfileCompleteHandler
+ChainNote .. JobOpenHandler
+ChainNote .. DuplicateApplicationHandler
+note "Statuses use enum + explicit transition rules, not State pattern.\nSUBMITTED -> SCREENING -> INTERVIEW -> OFFERED -> HIRED.\nReject/withdraw from nonterminal stages; terminal statuses cannot change.\nApplication + initial/history change persist in one transaction." as StatusRules
+StatusRules .. JobApplication
+StatusRules .. ApplicationStatusHistory
+}
+
+package "Interviews" #F3EFFA {
+class Interview <<entity>> {
+ -id: Long
+ -startAt: Instant
+ -endAt: Instant
+ -displayZone: String
+ -mode: InterviewMode
+ -meetingDetails: String
+ -status: InterviewStatus
+ -privateFeedback: String [0..1]
+ -scheduleVersion: long
+ -version: long
+ +reschedule(start, end, zone): void
+ +cancel(): void
+ +complete(feedback: String): void
+}
+enum InterviewStatus {
+ SCHEDULED
+ COMPLETED
+ CANCELLED
+}
+enum InterviewMode {
+ ONLINE
+ IN_PERSON
+}
+class InterviewService <<service>> {
+ +schedule(applicationId, input): Interview
+ +reschedule(id, input, version): Interview
+ +cancel(id, version): void
+ +complete(id, feedback, version): Interview
+ +cancelScheduledFor(applicationId): void
+}
+Interview --> InterviewStatus
+Interview --> InterviewMode
+JobApplication "1" -- "0..*" Interview : recruitment interviews
+RecruiterProfile "1" -- "0..*" Interview : interviewer
+InterviewService ..> Interview
+InterviewService ..> JobApplication
+ApplicationService --> InterviewService : terminal cancellation
+note "Create/reschedule in INTERVIEW stage; end > start; future start.\nFeedback is recruiter-only. Rescheduling increments scheduleVersion.\nStatus progression and scheduling are separate transactions.\nRejection/withdrawal cancels scheduled interviews transactionally." as InterviewRules
+InterviewRules .. Interview
+InterviewRules .. InterviewService
+}
+
+package "Notifications — Observer" #FFF0F2 {
+class RecruitmentEvent <<value object>> {
+ +eventId: UUID
+ +type: RecruitmentEventType
+ +applicationId: Long
+ +interviewId: Long [0..1]
+ +candidateUserId: Long
+ +companyId: Long
+ +occurredAt: Instant
+ +displayData: Map
+}
+enum RecruitmentEventType {
+ ApplicationSubmitted
+ ApplicationStatusChanged
+ InterviewScheduled
+ InterviewRescheduled
+ InterviewCancelled
+}
+class RecruitmentEventPublisher <<Subject>> {
+ -observers: List<RecruitmentObserver>
+ +subscribe(observer): void
+ +unsubscribe(observer): void
+ +publish(event: RecruitmentEvent): void
+}
+interface RecruitmentObserver <<Observer>> {
+ +onEvent(event: RecruitmentEvent): void
+}
+class RecruiterNotificationObserver {
+ +onEvent(event: RecruitmentEvent): void
+}
+class CandidateNotificationObserver {
+ +onEvent(event: RecruitmentEvent): void
+}
+class Notification <<entity>> {
+ -id: Long
+ -type: String
+ -message: String
+ -targetType: String
+ -targetId: Long
+ -createdAt: Instant
+ -readAt: Instant [0..1]
+ -reminderKey: String [0..1]
+ +markRead(now: Instant): void
+}
+class NotificationService <<service>> {
+ +create(recipientId, message, target): Notification
+ +createReminderOnce(interview, recipient): void
+ +listMine(): List<Notification>
+ +unreadCount(): long
+ +markRead(id: Long): void
+}
+class InterviewReminderScheduler <<scheduled task>> {
+ +checkUpcomingInterviews(): void
+}
+RecruiterNotificationObserver ..|> RecruitmentObserver
+CandidateNotificationObserver ..|> RecruitmentObserver
+RecruitmentEventPublisher "1" o-- "0..*" RecruitmentObserver : registered subscribers
+RecruitmentEventPublisher ..> RecruitmentEvent : publishes after commit
+RecruitmentObserver ..> RecruitmentEvent
+RecruitmentEvent --> RecruitmentEventType
+RecruiterNotificationObserver --> NotificationService
+CandidateNotificationObserver --> NotificationService
+RecruiterNotificationObserver ..> RecruiterProfile : company recipients
+NotificationService ..> Notification
+User "1" -- "0..*" Notification : recipient
+InterviewReminderScheduler --> NotificationService
+InterviewReminderScheduler ..> Interview : eligible future schedules
+ApplicationService --> RecruitmentEventPublisher : after successful commit
+InterviewService --> RecruitmentEventPublisher : after successful commit
+note "OBSERVER\nSubject: RecruitmentEventPublisher; subscriber interface: RecruitmentObserver.\nConcrete observers filter events and create in-app notifications only.\nAfter-commit writes use separate transactions; no durable event replay." as ObserverNote
+ObserverNote .. RecruitmentEventPublisher
+ObserverNote .. RecruitmentObserver
+ObserverNote .. RecruiterNotificationObserver
+ObserverNote .. CandidateNotificationObserver
+note "Reminders: future SCHEDULED interviews within 24h; check each minute.\nUnique recipient/interview/scheduleVersion/reminderType prevents duplicates.\nNo real or simulated email." as ReminderRules
+ReminderRules .. InterviewReminderScheduler
+ReminderRules .. Notification
+}
+
+package "HTTP boundary and persistence ports" #F4F4F4 {
+class RecruitmentApi <<controller facade>> {
+ +authAndProfileEndpoints()
+ +companyAndJobEndpoints()
+ +applicationAndInterviewEndpoints()
+ +notificationEndpoints()
+}
+interface RecruitmentRepositories <<repository ports, grouped>> {
+ +findById(id)
+ +save(entity)
+ +searchAvailableJobs(filters)
+ +existsApplication(candidateId, jobId): boolean
+ +findCompanyRecruiters(companyId)
+ +findReminderCandidates(now, window)
+}
+RecruitmentApi --> IdentityService
+RecruitmentApi --> CompanyService
+RecruitmentApi --> CandidateService
+RecruitmentApi --> JobService
+RecruitmentApi --> ApplicationService
+RecruitmentApi --> InterviewService
+RecruitmentApi --> NotificationService
+IdentityService --> RecruitmentRepositories
+CompanyService --> RecruitmentRepositories
+CandidateService --> RecruitmentRepositories
+JobService --> RecruitmentRepositories
+ApplicationService --> RecruitmentRepositories
+DuplicateApplicationHandler --> RecruitmentRepositories
+InterviewService --> RecruitmentRepositories
+NotificationService --> RecruitmentRepositories
+RecruiterNotificationObserver --> RecruitmentRepositories
+InterviewReminderScheduler --> RecruitmentRepositories
+note "Boundary abstractions grouped to preserve readability:\nRecruitmentApi represents feature controllers, not one required god controller.\nRepository ports expand to per-entity Spring Data interfaces in Java.\nAuthenticated principal supplies actor; DTOs omit secrets/private feedback.\nMySQL persists entities; CvStorageService stores PDF bytes privately." as BoundaryNote
+BoundaryNote .. RecruitmentApi
+BoundaryNote .. RecruitmentRepositories
+}
+legend bottom
+  UML: solid line = association; dashed arrow = dependency; hollow triangle = generalization/realization.
+  Open diamond = shared aggregation; quoted end labels = multiplicities; + public, - private, # protected.
+  Notes annotate all four pattern participant sets. This is the planned modular-monolith design, not implemented code.
+  Value/DTO and framework internals are abbreviated; all major platform responsibilities remain represented.
+endlegend
+@enduml
+
