@@ -1,0 +1,50 @@
+{
+  "maven": [
+    "linux/amd64",
+    "unknown/unknown",
+    "linux/arm64",
+    "unknown/unknown",
+    "linux/ppc64le",
+    "unknown/unknown",
+    "linux/riscv64",
+    "unknown/unknown",
+    "linux/s390x",
+    "unknown/unknown"
+  ],
+  "jre": [
+    "linux/amd64",
+    "unknown/unknown",
+    "linux/arm64",
+    "unknown/unknown"
+  ],
+  "node": [
+    "linux/amd64",
+    "unknown/unknown",
+    "linux/arm",
+    "unknown/unknown",
+    "linux/arm",
+    "unknown/unknown",
+    "linux/arm64",
+    "unknown/unknown",
+    "linux/s390x",
+    "unknown/unknown"
+  ],
+  "nginx": [
+    "linux/amd64",
+    "unknown/unknown",
+    "linux/arm",
+    "unknown/unknown",
+    "linux/arm",
+    "unknown/unknown",
+    "linux/arm64",
+    "unknown/unknown",
+    "linux/386",
+    "unknown/unknown",
+    "linux/ppc64le",
+    "unknown/unknown",
+    "linux/riscv64",
+    "unknown/unknown",
+    "linux/s390x",
+    "unknown/unknown"
+  ]
+}

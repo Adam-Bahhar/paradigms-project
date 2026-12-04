@@ -1,0 +1,93 @@
+<app-error [message]="error()" />
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <div class="grid-2">
+    <div class="field">
+      <label for="interview-start">Start time</label
+      ><input
+        id="interview-start"
+        type="datetime-local"
+        formControlName="startsAt"
+        required
+      />
+    </div>
+    <div class="field">
+      <label for="interview-end">End time</label
+      ><input
+        id="interview-end"
+        type="datetime-local"
+        formControlName="endsAt"
+        required
+      />
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="field">
+      <label for="interview-zone">Time zone</label
+      ><input
+        id="interview-zone"
+        formControlName="timeZone"
+        list="zones"
+        required
+      /><datalist id="zones">
+        <option value="Europe/Bucharest"></option>
+        <option value="Europe/London"></option>
+        <option value="UTC"></option>
+        <option value="America/New_York"></option>
+        <option value="America/Los_Angeles"></option></datalist
+      ><span class="help"
+        >Use an IANA zone. The displayed times use this zone.</span
+      >
+    </div>
+    <div class="field">
+      <label for="interview-mode">Interview mode</label
+      ><select id="interview-mode" formControlName="mode">
+        <option value="ONLINE">Online</option>
+        <option value="IN_PERSON">In person</option>
+      </select>
+    </div>
+  </div>
+  <div class="field">
+    <label for="interview-details">{{
+      form.value.mode === "ONLINE" ? "Meeting URL" : "Meeting location"
+    }}</label
+    ><input
+      id="interview-details"
+      formControlName="details"
+      [type]="form.value.mode === 'ONLINE' ? 'url' : 'text'"
+      [placeholder]="
+        form.value.mode === 'ONLINE'
+          ? 'https://meet.example.com/your-room'
+          : 'Building, address and meeting room'
+      "
+      maxlength="500"
+      required
+    />
+  </div>
+  <details style="margin-bottom: 24px">
+    <summary>Daylight-saving time options</summary>
+    <div class="field" style="margin-top: 16px">
+      <label for="disambiguation">If the clock repeats this local time</label
+      ><select id="disambiguation" formControlName="disambiguation">
+        <option value="reject">Ask me to choose</option>
+        <option value="earlier">Use the earlier occurrence</option>
+        <option value="later">Use the later occurrence</option></select
+      ><span class="help"
+        >Times skipped when clocks move forward are rejected. Choose another
+        time.</span
+      >
+    </div>
+  </details>
+  <div class="actions">
+    <button class="button" appGlow [disabled]="loading()">
+      {{
+        loading()
+          ? "Saving…"
+          : interview()
+            ? "Save interview changes"
+            : "Schedule interview"
+      }}</button
+    ><button type="button" class="button-secondary" (click)="cancelled.emit()">
+      Cancel
+    </button>
+  </div>
+</form>

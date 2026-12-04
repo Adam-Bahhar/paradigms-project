@@ -1,0 +1,93 @@
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" routerLink="/jobs" aria-label="Recruitment home"
+      ><img src="/favicon.svg" alt="" width="36" height="36" /><span
+        >Recruitment<span class="brand-dot">.</span></span
+      ></a
+    >
+    <button
+      class="menu-toggle"
+      aria-label="Toggle navigation"
+      [attr.aria-expanded]="menu()"
+      aria-controls="main-nav"
+      (click)="menu.set(!menu())"
+    >
+      {{ menu() ? "Close" : "Menu" }} <span aria-hidden="true">☰</span>
+    </button>
+    <nav
+      id="main-nav"
+      aria-label="Main navigation"
+      [class.open]="menu()"
+      (keydown.escape)="closeMenu()"
+    >
+      <a
+        routerLink="/jobs"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        >Find a job</a
+      >
+      @if (api.user(); as u) {
+        @if (u.role === "CANDIDATE") {
+          <a routerLink="/candidate/applications" routerLinkActive="active"
+            >My applications</a
+          ><a routerLink="/interviews" routerLinkActive="active">Interviews</a
+          ><a routerLink="/candidate/profile" routerLinkActive="active"
+            >My profile</a
+          >
+        } @else if (u.companyId) {
+          <a routerLink="/recruiter/jobs" routerLinkActive="active"
+            >Job openings</a
+          ><a routerLink="/recruiter/applications" routerLinkActive="active"
+            >Applicants</a
+          ><a routerLink="/interviews" routerLinkActive="active">Interviews</a
+          ><a routerLink="/recruiter/company" routerLinkActive="active"
+            >Company</a
+          >
+        } @else {
+          <a routerLink="/recruiter/onboarding" routerLinkActive="active"
+            >Set up company</a
+          >
+        }
+        <a
+          routerLink="/notifications"
+          routerLinkActive="active"
+          class="inbox-link"
+          >Inbox
+          @if (api.unread()) {
+            <span
+              class="badge"
+              [attr.aria-label]="api.unread() + ' unread notifications'"
+              >{{ api.unread() }}</span
+            >
+          }
+        </a>
+        <a class="account-link" aria-label="Your account" routerLink="/account" routerLinkActive="active"
+          ><span class="avatar">{{ u.name.charAt(0) }}</span
+          ><span class="mobile-only">Account</span></a
+        >
+      } @else {
+        <a routerLink="/login" routerLinkActive="active">Sign in</a
+        ><a class="nav-cta" routerLink="/register" appGlow
+          >Create account <span aria-hidden="true">↗</span></a
+        >
+      }
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1"><router-outlet /></main>
+<footer class="site-footer">
+  <div>
+    <a class="brand small" routerLink="/jobs">Recruitment.</a
+    ><span>Better opportunities. Thoughtful connections.</span>
+  </div>
+  <p>Recruitment and Job Application Platform · Demonstration</p>
+</footer>
+@if (api.toast()) {
+  <div class="toast" role="status">
+    {{ api.toast()
+    }}<button (click)="api.toast.set('')" aria-label="Dismiss notification">
+      ×
+    </button>
+  </div>
+}

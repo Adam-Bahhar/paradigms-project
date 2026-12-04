@@ -1,0 +1,122 @@
+<div class="auth-container screen-enter">
+  <div class="auth-layout">
+    <aside class="auth-aside">
+      <div>
+        <p class="eyebrow">Your next chapter</p>
+        <h2>
+          {{
+            register ? "Great work begins with a connection." : "Welcome back."
+          }}
+        </h2>
+        <p>
+          {{
+            register
+              ? "Find a role that fits your ambitions, or meet the people who will shape your team."
+              : "Sign in to follow your applications, prepare for interviews and discover new opportunities."
+          }}
+        </p>
+      </div>
+      <p class="small">A considered approach to your career.</p>
+    </aside>
+    <section class="auth-form">
+      <p class="eyebrow">Recruitment platform</p>
+      <h1 tabindex="-1">{{ register ? "Create your account" : "Sign in" }}</h1>
+      <p class="muted">
+        {{
+          register
+            ? "A few details. A world of possibility."
+            : "Continue where you left off."
+        }}
+      </p>
+      <app-error [message]="error()" />
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (register) {
+          <fieldset style="border: 0; padding: 0; margin: 24px 0">
+            <legend class="field-label" style="margin-bottom: 10px">
+              I’m here to
+            </legend>
+            <div class="role-choice">
+              <label
+                ><input
+                  type="radio"
+                  formControlName="role"
+                  value="CANDIDATE"
+                />Find a job</label
+              ><label
+                ><input
+                  type="radio"
+                  formControlName="role"
+                  value="RECRUITER"
+                />Hire talent</label
+              >
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="name">Full name</label
+            ><input
+              id="name"
+              formControlName="name"
+              autocomplete="name"
+              maxlength="120"
+              required
+            />
+          </div>
+        }
+        <div class="field">
+          <label for="email">Email address</label
+          ><input
+            id="email"
+            formControlName="email"
+            type="email"
+            autocomplete="email"
+            maxlength="254"
+            required
+          />
+          @if (fields()["email"]) {
+            <span class="field-error">{{ fields()["email"] }}</span>
+          }
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input
+              id="password"
+              formControlName="password"
+              [type]="reveal() ? 'text' : 'password'"
+              [attr.autocomplete]="
+                register ? 'new-password' : 'current-password'
+              "
+              maxlength="72"
+              required
+            /><button
+              type="button"
+              (click)="reveal.set(!reveal())"
+              [attr.aria-label]="reveal() ? 'Hide password' : 'Show password'"
+            >
+              {{ reveal() ? "Hide" : "Show" }}
+            </button>
+          </div>
+          @if (register) {
+            <span class="help"
+              >Use at least 10 characters. Choose a password unique to this
+              account.</span
+            >
+          }
+        </div>
+        <button class="button full" appGlow [disabled]="loading()">
+          {{
+            loading() ? "Please wait…" : register ? "Create account" : "Sign in"
+          }}
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+      <div class="divider"></div>
+      <p class="small muted">
+        {{ register ? "Already have an account?" : "New to Recruitment?" }}
+        <a [routerLink]="register ? '/login' : '/register'">{{
+          register ? "Sign in" : "Create an account"
+        }}</a>
+      </p>
+    </section>
+  </div>
+</div>

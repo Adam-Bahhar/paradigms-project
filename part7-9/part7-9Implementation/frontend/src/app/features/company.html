@@ -1,0 +1,186 @@
+<div class="container screen-enter">
+  <app-error [message]="error()" />
+  @if (publicView) {
+    @if (company(); as c) {
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a routerLink="/jobs">← All opportunities</a>
+      </nav>
+      <div class="detail-title">
+        <div class="company-mark" aria-hidden="true">
+          {{ c.name.charAt(0) }}
+        </div>
+        <div>
+          <p class="eyebrow">Meet the company</p>
+          <h1 tabindex="-1">{{ c.name }}</h1>
+          <p>{{ c.location }}</p>
+        </div>
+      </div>
+      <div class="split">
+        <div class="stack">
+          <section class="card">
+            <h2>About {{ c.name }}</h2>
+            <p class="prose">{{ c.description }}</p>
+          </section>
+          <section>
+            <h2>Open opportunities</h2>
+            <div class="job-list">
+              @for (j of jobs(); track j.id) {
+                <article class="job-card">
+                  <div class="job-main">
+                    <h3>
+                      <a [routerLink]="['/jobs', j.id]">{{ j.title }}</a>
+                    </h3>
+                    <p class="muted">
+                      {{ j.location }} · {{ label(j.employmentType) }}
+                    </p>
+                    <span class="small">{{ salary(j) }}</span>
+                  </div>
+                </article>
+              } @empty {
+                <p class="card muted">
+                  There are no open opportunities at the moment.
+                </p>
+              }
+            </div>
+          </section>
+        </div>
+        <aside class="card sticky-aside">
+          <h2>Company details</h2>
+          <dl class="facts">
+            <div>
+              <dt>Location</dt>
+              <dd>{{ c.location || "Not provided" }}</dd>
+            </div>
+            @if (c.website) {
+              <div>
+                <dt>Website</dt>
+                <dd>
+                  <a
+                    [href]="c.website"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Visit company website ↗</a
+                  >
+                </dd>
+              </div>
+            }
+          </dl>
+        </aside>
+      </div>
+    }
+  } @else if (code()) {
+    <div class="container narrow">
+      <p class="eyebrow">Your company is ready</p>
+      <h1 tabindex="-1">Welcome to the workspace.</h1>
+      <section class="card">
+        <h2>Save your company join code</h2>
+        <p>
+          Share this code privately with colleagues who should manage
+          recruitment for your company. It is shown only once here.
+        </p>
+        <code class="join-code">{{ code() }}</code>
+        <div class="actions">
+          <button class="button-secondary" (click)="copy()">Copy code</button
+          ><a class="button" routerLink="/recruiter/jobs"
+            >Continue to job openings →</a
+          >
+        </div>
+      </section>
+    </div>
+  } @else {
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">
+          {{ onboarding ? "Build your team" : "Your company" }}
+        </p>
+        <h1 tabindex="-1">
+          {{ onboarding ? "Set up your company." : "Company profile" }}
+        </h1>
+        <p>
+          {{
+            onboarding
+              ? "Create a workspace or join your colleagues with a company code."
+              : "Help candidates understand your organization and the work you do."
+          }}
+        </p>
+      </div>
+    </div>
+    <div [class.grid-2]="onboarding">
+      <form class="card" [formGroup]="form" (ngSubmit)="save()">
+        <h2>{{ onboarding ? "Create a company" : "Company information" }}</h2>
+        <div class="field">
+          <label for="company-name">Company name</label
+          ><input
+            id="company-name"
+            formControlName="name"
+            maxlength="160"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="description">About the company</label
+          ><textarea
+            id="description"
+            formControlName="description"
+            maxlength="16000"
+          ></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="company-location">Location</label
+            ><input
+              id="company-location"
+              formControlName="location"
+              maxlength="160"
+            />
+          </div>
+          <div class="field">
+            <label for="website">Website</label
+            ><input
+              id="website"
+              formControlName="website"
+              type="url"
+              placeholder="https://company.example"
+              maxlength="500"
+            />
+          </div>
+        </div>
+        <button class="button" appGlow [disabled]="loading()">
+          {{
+            loading()
+              ? "Saving…"
+              : onboarding
+                ? "Create company"
+                : "Save changes"
+          }}
+        </button>
+      </form>
+      @if (onboarding) {
+        <form
+          class="card"
+          style="margin-top: 0; align-self: start"
+          [formGroup]="join"
+          (ngSubmit)="joinCompany()"
+        >
+          <h2>Join an existing company</h2>
+          <p class="muted">
+            Ask a trusted colleague for your company’s join code.
+          </p>
+          <div class="field">
+            <label for="join-code">Company join code</label
+            ><input
+              id="join-code"
+              formControlName="code"
+              autocomplete="off"
+              required
+              maxlength="100"
+            />
+          </div>
+          <button class="button-secondary full" [disabled]="loading()">
+            Join company →
+          </button>
+        </form>
+      }
+    </div>
+  }
+</div>

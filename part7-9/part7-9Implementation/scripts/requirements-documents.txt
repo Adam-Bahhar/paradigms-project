@@ -1,0 +1,5 @@
+reportlab==5.1.0
+svglib==1.5.1
+pypdf==6.21.4
+pillow==13.0.0
+pymupdf==2.1

@@ -1,0 +1,323 @@
+{
+  "password": "DemoRecruit!2026",
+  "companies": [
+    {
+      "name": "Northstar Labs",
+      "location": "Bucharest",
+      "website": "https://northstar.example",
+      "code": "NORTHSTAR-TEAM-2026",
+      "description": "Northstar Labs builds reliable backend platforms for European logistics and energy teams. Our engineers work in small product groups, review code together and value clear documentation, practical testing and steady professional growth."
+    },
+    {
+      "name": "Meridian Digital",
+      "location": "Cluj-Napoca",
+      "website": "https://meridian.example",
+      "code": "MERIDIAN-TEAM-2026",
+      "description": "Meridian Digital designs accessible web products for education and retail organizations. Designers, analysts and engineers collaborate from discovery through delivery, with weekly user feedback and a supportive internship programme."
+    },
+    {
+      "name": "Bridgewater Systems",
+      "location": "Timisoara",
+      "website": "https://bridgewater.example",
+      "code": "BRIDGEWATER-TEAM-2026",
+      "description": "Bridgewater Systems helps growing businesses operate dependable customer-support and reporting systems. We value patient communication, useful data and straightforward processes that make everyday work easier."
+    }
+  ],
+  "recruiters": [
+    {
+      "name": "Olivia Bennett",
+      "email": "olivia.bennett@northstar.example",
+      "company": 0
+    },
+    {
+      "name": "Radu Ionescu",
+      "email": "radu.ionescu@northstar.example",
+      "company": 0
+    },
+    {
+      "name": "Laura Popescu",
+      "email": "laura.popescu@meridian.example",
+      "company": 1
+    },
+    {
+      "name": "Victor Marin",
+      "email": "victor.marin@bridgewater.example",
+      "company": 2
+    },
+    {
+      "name": "Sophie Turner",
+      "email": "sophie.turner@example.com",
+      "company": null
+    }
+  ],
+  "candidates": [
+    {
+      "name": "Emma Wilson",
+      "email": "emma.wilson@example.com",
+      "summary": "Backend developer with three years of experience building Java services for order management. Comfortable translating business requirements into tested REST endpoints and improving slow database queries.",
+      "skills": "Java, Spring Boot, MySQL, Git, REST APIs, Angular fundamentals",
+      "education": "BSc Computer Science, University of Bucharest, 2023",
+      "experience": "Backend Developer, Riverbank Software, 2023-present. Developed order APIs, added integration tests and reduced query response times for support dashboards."
+    },
+    {
+      "name": "Alex Marin",
+      "email": "alex.marin@example.com",
+      "summary": "Quality assurance engineer with two years of experience testing web applications. I combine exploratory testing with repeatable API checks and write clear bug reports that help teams reproduce and resolve problems.",
+      "skills": "Postman, SQL, Java, Playwright, test planning, exploratory testing",
+      "education": "BSc Information Systems, Politehnica University of Timisoara, 2024",
+      "experience": "QA Engineer, Elm Software, 2024-present. Maintained regression plans, tested REST services and introduced browser checks for critical checkout flows."
+    },
+    {
+      "name": "Sofia Patel",
+      "email": "sofia.patel@example.com",
+      "summary": "Product designer with four years of experience improving navigation and form completion in customer portals. I use interviews, accessible prototypes and practical product metrics to guide design decisions.",
+      "skills": "Figma, accessibility, user interviews, usability testing, product analytics",
+      "education": "BA Interaction Design, West University of Timisoara, 2022",
+      "experience": "UX Designer, Clearpath Studio, 2022-present. Redesigned account onboarding and collaborated with analysts to measure completion rates."
+    },
+    {
+      "name": "Daniel Reed",
+      "email": "daniel.reed@example.com",
+      "summary": "Java engineer with five years of experience delivering transactional business services. I enjoy simplifying complex workflows, reviewing code and making systems easier to operate and support.",
+      "skills": "Java, Spring Boot, MySQL, RabbitMQ, Docker, integration testing",
+      "education": "BSc Software Engineering, Technical University of Cluj-Napoca, 2021",
+      "experience": "Software Engineer, Oak Systems, 2021-present. Built inventory and invoicing services, introduced asynchronous notifications and mentored junior engineers."
+    },
+    {
+      "name": "Mia Chen",
+      "email": "mia.chen@example.com",
+      "summary": "Final-year computer science student focused on accessible frontend development. My university projects include an Angular event portal and clear end-user documentation for its registration process.",
+      "skills": "Angular, TypeScript, HTML, CSS, accessibility, technical writing",
+      "education": "BSc Computer Science, Babes-Bolyai University, expected 2027",
+      "experience": "Frontend project lead, university event portal, 2026. Built responsive registration screens, tested keyboard navigation and wrote the setup guide."
+    },
+    {
+      "name": "Andrei Dima",
+      "email": "andrei.dima@example.com",
+      "summary": "Customer support specialist with three years of experience helping business users resolve account and reporting issues. Known for patient explanations, accurate case notes and useful knowledge-base articles.",
+      "skills": "Customer communication, troubleshooting, CRM systems, Excel, documentation",
+      "education": "BA Business Administration, West University of Timisoara, 2023",
+      "experience": "Customer Support Specialist, Pine Services, 2023-present. Resolved account queries, coordinated escalations and improved onboarding articles."
+    }
+  ],
+  "jobs": [
+    {
+      "company": 0,
+      "title": "Junior Java Developer",
+      "location": "Bucharest",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 1800,
+      "salaryMax": 2600,
+      "description": "Build and maintain Spring Boot endpoints for our logistics platform. You will pair with an experienced engineer, write focused tests and learn to investigate production issues using safe support tools.",
+      "requirements": "Java fundamentals; basic SQL; understanding of HTTP and REST; willingness to learn code review and automated testing.",
+      "status": "PUBLISHED"
+    },
+    {
+      "company": 1,
+      "title": "Frontend Developer Intern",
+      "location": "Cluj-Napoca",
+      "employmentType": "INTERNSHIP",
+      "salaryMin": 800,
+      "salaryMax": 1200,
+      "description": "Join a mentored internship building accessible Angular interfaces. You will turn approved designs into responsive components, improve form validation and demonstrate your work in weekly product reviews.",
+      "requirements": "HTML and CSS; TypeScript fundamentals; a small frontend project; interest in keyboard accessibility; availability for a six-month internship.",
+      "status": "PUBLISHED"
+    },
+    {
+      "company": 0,
+      "title": "QA Engineer",
+      "location": "Bucharest",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 2200,
+      "salaryMax": 3200,
+      "description": "Help our team release reliable recruitment and logistics workflows. Plan risk-focused testing, maintain API collections and investigate issues with engineers before writing practical regression checks.",
+      "requirements": "Two years of web testing; Postman and SQL; clear written bug reports; familiarity with automated browser testing.",
+      "status": "PUBLISHED"
+    },
+    {
+      "company": 1,
+      "title": "UX Designer",
+      "location": "Cluj-Napoca",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 2400,
+      "salaryMax": 3400,
+      "description": "Improve the experience of customers using our account and booking products. Conduct focused interviews, prototype usable flows and collaborate with frontend engineers to preserve design quality during delivery.",
+      "requirements": "Portfolio of product design work; Figma; usability testing; accessible forms and navigation; clear communication of design decisions.",
+      "status": "PUBLISHED"
+    },
+    {
+      "company": 1,
+      "title": "Angular Developer",
+      "location": "Cluj-Napoca",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 2600,
+      "salaryMax": 3800,
+      "description": "Develop maintainable Angular features for customer-facing applications. Work with designers and Java engineers on typed APIs, useful loading states and reliable form handling.",
+      "requirements": "Angular and TypeScript; reactive forms; CSS layouts; REST integration; component testing; experience collaborating in a product team.",
+      "status": "PUBLISHED"
+    },
+    {
+      "company": 2,
+      "title": "Customer Support Specialist",
+      "location": "Timisoara",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 1400,
+      "salaryMax": 2000,
+      "description": "Help business customers understand our reporting tools and resolve everyday issues. Keep accurate case notes, reproduce problems and improve the knowledge base through clear examples.",
+      "requirements": "Professional English; patient customer communication; troubleshooting skills; confidence using spreadsheets and CRM tools.",
+      "status": "PUBLISHED"
+    },
+    {
+      "company": 1,
+      "title": "Product Analyst",
+      "location": "Cluj-Napoca",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 2300,
+      "salaryMax": 3300,
+      "description": "Support product decisions with well-defined questions and clear evidence. Combine user feedback with funnel analysis, document findings and help designers evaluate improvements to onboarding.",
+      "requirements": "Experience interpreting product metrics; spreadsheet and SQL skills; understanding of usability research; ability to explain limitations and recommendations.",
+      "status": "PUBLISHED"
+    },
+    {
+      "company": 0,
+      "title": "Backend Software Engineer",
+      "location": "Bucharest",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 3200,
+      "salaryMax": 4700,
+      "description": "Build transactional Java services and reliable asynchronous integrations. Review designs with colleagues, improve database access and keep critical business flows covered by meaningful tests.",
+      "requirements": "Four years of Java; Spring Boot; MySQL transactions; RabbitMQ or similar messaging; Docker; integration testing.",
+      "status": "PUBLISHED"
+    },
+    {
+      "company": 2,
+      "title": "Data Analyst",
+      "location": "Timisoara",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 2000,
+      "salaryMax": 3000,
+      "description": "Create clear operational reports for our customer-support teams. Validate source data, define consistent metrics and explain changes in trends using understandable charts and written summaries.",
+      "requirements": "SQL; spreadsheets; data quality checks; analytical writing; experience producing operational dashboards.",
+      "status": "PUBLISHED"
+    },
+    {
+      "company": 2,
+      "title": "Technical Writer",
+      "location": "Timisoara",
+      "employmentType": "PART_TIME",
+      "salaryMin": null,
+      "salaryMax": null,
+      "description": "Write practical setup guides and troubleshooting articles for business users. Work with support specialists to replace confusing instructions with short steps and verified examples.",
+      "requirements": "Excellent written English; ability to test instructions; organized information structure; familiarity with software documentation.",
+      "status": "PUBLISHED"
+    },
+    {
+      "company": 0,
+      "title": "Graduate Software Engineer",
+      "location": "Bucharest",
+      "employmentType": "FULL_TIME",
+      "salaryMin": null,
+      "salaryMax": null,
+      "description": "A draft graduate programme role awaiting final approval of the mentoring schedule.",
+      "requirements": "Java or TypeScript fundamentals; relevant university project.",
+      "status": "DRAFT"
+    },
+    {
+      "company": 2,
+      "title": "Office Coordinator",
+      "location": "Timisoara",
+      "employmentType": "FULL_TIME",
+      "salaryMin": 1200,
+      "salaryMax": 1700,
+      "description": "Coordinate office supplies, meeting arrangements and administrative requests for the support team. This vacancy has been filled and is closed.",
+      "requirements": "Organized written communication; office software; experience coordinating administrative tasks.",
+      "status": "CLOSED"
+    }
+  ],
+  "applications": [
+    {
+      "candidate": 0,
+      "job": 0,
+      "status": "INTERVIEW",
+      "reason": null,
+      "coverLetter": "I am interested in the Junior Java Developer position. My experience in java and my focus on clear communication would help me contribute to your team. I would welcome the opportunity to discuss the role."
+    },
+    {
+      "candidate": 0,
+      "job": 4,
+      "status": "SUBMITTED",
+      "reason": null,
+      "coverLetter": "I am interested in the Angular Developer position. My experience in java and my focus on clear communication would help me contribute to your team. I would welcome the opportunity to discuss the role."
+    },
+    {
+      "candidate": 1,
+      "job": 2,
+      "status": "SCREENING",
+      "reason": null,
+      "coverLetter": "I am interested in the QA Engineer position. My experience in postman and my focus on clear communication would help me contribute to your team. I would welcome the opportunity to discuss the role."
+    },
+    {
+      "candidate": 1,
+      "job": 8,
+      "status": "REJECTED",
+      "reason": "The role needs deeper operational reporting experience.",
+      "coverLetter": "I am interested in the Data Analyst position. My experience in postman and my focus on clear communication would help me contribute to your team. I would welcome the opportunity to discuss the role."
+    },
+    {
+      "candidate": 2,
+      "job": 3,
+      "status": "INTERVIEW",
+      "reason": null,
+      "coverLetter": "I am interested in the UX Designer position. My experience in figma and my focus on clear communication would help me contribute to your team. I would welcome the opportunity to discuss the role."
+    },
+    {
+      "candidate": 2,
+      "job": 6,
+      "status": "OFFERED",
+      "reason": null,
+      "coverLetter": "I am interested in the Product Analyst position. My experience in figma and my focus on clear communication would help me contribute to your team. I would welcome the opportunity to discuss the role."
+    },
+    {
+      "candidate": 3,
+      "job": 7,
+      "status": "HIRED",
+      "reason": null,
+      "coverLetter": "I am interested in the Backend Software Engineer position. My experience in java and my focus on clear communication would help me contribute to your team. I would welcome the opportunity to discuss the role."
+    },
+    {
+      "candidate": 3,
+      "job": 0,
+      "status": "SCREENING",
+      "reason": null,
+      "coverLetter": "I am interested in the Junior Java Developer position. My experience in java and my focus on clear communication would help me contribute to your team. I would welcome the opportunity to discuss the role."
+    },
+    {
+      "candidate": 4,
+      "job": 1,
+      "status": "INTERVIEW",
+      "reason": null,
+      "coverLetter": "I am interested in the Frontend Developer Intern position. My experience in angular and my focus on clear communication would help me contribute to your team. I would welcome the opportunity to discuss the role."
+    },
+    {
+      "candidate": 4,
+      "job": 9,
+      "status": "WITHDRAWN",
+      "reason": "I am focusing on the frontend internship process.",
+      "coverLetter": "I am interested in the Technical Writer position. My experience in angular and my focus on clear communication would help me contribute to your team. I would welcome the opportunity to discuss the role."
+    },
+    {
+      "candidate": 5,
+      "job": 5,
+      "status": "SUBMITTED",
+      "reason": null,
+      "coverLetter": "I am interested in the Customer Support Specialist position. My experience in customer communication and my focus on clear communication would help me contribute to your team. I would welcome the opportunity to discuss the role."
+    },
+    {
+      "candidate": 5,
+      "job": 11,
+      "status": "REJECTED",
+      "reason": "The office coordinator vacancy has been filled.",
+      "coverLetter": "I am interested in the Office Coordinator position. My experience in customer communication and my focus on clear communication would help me contribute to your team. I would welcome the opportunity to discuss the role."
+    }
+  ]
+}

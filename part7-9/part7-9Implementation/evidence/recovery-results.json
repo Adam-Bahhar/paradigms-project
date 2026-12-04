@@ -1,0 +1,22 @@
+[
+  {
+    "check": "application commits while RabbitMQ is stopped",
+    "status": "passed"
+  },
+  {
+    "check": "pending outbox delivers after broker restart",
+    "status": "passed"
+  },
+  {
+    "check": "recruitment remains available during inbox service outage",
+    "status": "passed"
+  },
+  {
+    "check": "durable queue delivers after consumer restart",
+    "status": "passed"
+  },
+  {
+    "check": "session/application/inbox persistence after service restart",
+    "status": "passed"
+  }
+]

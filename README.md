@@ -2,6 +2,10 @@
 
 Software Design Techniques coursework: a recruitment and job application platform built with **Spring Boot, Angular and MySQL**. The Java proof of concept demonstrates **Builder, Strategy, Chain of Responsibility and Observer** in connected recruitment workflows.
 
+## Questions 7–9: microservices application
+
+The separate implementation uses Recruitment and Notification services, RabbitMQ and the Editorial Navy interface. Follow [its Windows/macOS Docker guide](part7-9/part7-9Implementation/README.md) and open **http://127.0.0.1:4300**. Answers are in [part7-9](part7-9/README.md). The original application below continues to use port 4200.
+
 ## Download
 
 - [Download the complete public project ZIP](https://github.com/Adam-Bahhar/paradigms-project/archive/refs/heads/main.zip)

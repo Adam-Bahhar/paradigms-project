@@ -1,0 +1,90 @@
+name: recruitment-q79
+services:
+  mysql:
+    image: mysql:8.4@sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run the setup script first}
+      RECRUITMENT_DB_PASSWORD: ${RECRUITMENT_DB_PASSWORD:?Run the setup script first}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?Run the setup script first}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [CMD-SHELL, 'mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 40
+  rabbitmq:
+    image: public.ecr.aws/docker/library/rabbitmq:4-management-alpine@sha256:74a59d9520d8b80f11871ba942e8a63645050b6500b5b74c22475c91ac4ad089
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBIT_USERNAME:?Run the setup script first}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:?Run the setup script first}
+      RABBITMQ_DEFAULT_VHOST: /recruitment
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2"
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, ping]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+  notification:
+    build: ./services/notification-service
+    image: recruitment-q79-notification:local
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/notification_q79?connectionTimeZone=UTC
+      DB_USERNAME: notification
+      DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD}
+      INTERNAL_SECRET: ${INTERNAL_SECRET}
+      RABBIT_HOST: rabbitmq
+      RABBIT_USERNAME: ${RABBIT_USERNAME}
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD}
+    depends_on:
+      mysql: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+    healthcheck:
+      test: [CMD-SHELL, 'wget -qO- http://localhost:8081/actuator/health | grep -q UP']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  recruitment:
+    build: ./services/recruitment-service
+    image: recruitment-q79-recruitment:local
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/recruitment_q79?connectionTimeZone=UTC
+      DB_USERNAME: recruitment
+      DB_PASSWORD: ${RECRUITMENT_DB_PASSWORD}
+      INTERNAL_SECRET: ${INTERNAL_SECRET}
+      NOTIFICATION_URL: http://notification:8081
+      RABBIT_HOST: rabbitmq
+      RABBIT_USERNAME: ${RABBIT_USERNAME}
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD}
+      CV_DIRECTORY: /app/storage/cvs
+      DEMO_DATA: ${DEMO_DATA:-true}
+    volumes:
+      - cv-data:/app/storage/cvs
+    depends_on:
+      mysql: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+    healthcheck:
+      test: [CMD-SHELL, 'wget -qO- http://localhost:8080/actuator/health | grep -q UP']
+      interval: 5s
+      timeout: 5s
+      retries: 40
+  frontend:
+    build: ./frontend
+    image: recruitment-q79-frontend:local
+    ports:
+      - "127.0.0.1:${APP_PORT:-4300}:80"
+    depends_on:
+      recruitment: {condition: service_healthy}
+      notification: {condition: service_healthy}
+    healthcheck:
+      test: [CMD-SHELL, 'wget -qO- http://127.0.0.1/health | grep -q ready']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  mysql-data:
+  rabbit-data:
+  cv-data:

@@ -1,0 +1,97 @@
+<div class="container screen-enter">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">A meaningful conversation</p>
+      <h1 tabindex="-1">Interviews</h1>
+      <p>
+        {{
+          recruiter
+            ? "Manage conversations with your future team members."
+            : "Your upcoming conversations and past interview details."
+        }}
+      </p>
+    </div>
+    <button class="button-secondary" (click)="load()" [disabled]="loading()">
+      Refresh
+    </button>
+  </div>
+  <app-error [message]="error()" />
+  <div class="tabs" aria-label="Interview views">
+    @for (t of ["UPCOMING", "PAST", "CANCELLED", "ALL"]; track t) {
+      <button
+        [class.selected]="tab() === t"
+        [attr.aria-pressed]="tab() === t"
+        (click)="select(t)"
+      >
+        {{ label(t) }}
+      </button>
+    }
+  </div>
+  @if (loading()) {
+    <p class="loading">Loading interviews…</p>
+  }
+  @if (!loading() && !error() && !visible().length) {
+    <section class="card empty">
+      <div class="empty-icon" aria-hidden="true">◷</div>
+      <h2>
+        No {{ tab() === "ALL" ? "" : label(tab()).toLowerCase() }} interviews.
+      </h2>
+      <p>
+        {{
+          recruiter
+            ? "Schedule an interview from a candidate application at the Interview stage."
+            : "When a recruiter schedules an interview, its details will appear here and in your inbox."
+        }}
+      </p>
+      <a
+        class="button-secondary"
+        [routerLink]="
+          recruiter ? '/recruiter/applications' : '/candidate/applications'
+        "
+        >View applications →</a
+      >
+    </section>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <caption class="sr-only">
+          Your interviews
+        </caption>
+        <thead>
+          <tr>
+            <th>{{ recruiter ? "Candidate" : "Opportunity" }}</th>
+            <th>Date and time</th>
+            <th>Status</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (i of visible(); track i.id) {
+            <tr>
+              <td [attr.data-label]="recruiter ? 'Candidate' : 'Opportunity'">
+                <div>
+                  <a [routerLink]="['/interviews', i.id]">{{
+                    recruiter ? i.candidateName : i.jobTitle
+                  }}</a>
+                  @if (recruiter) {
+                    <small>{{ i.jobTitle }}</small>
+                  }
+                </div>
+              </td>
+              <td data-label="Date and time">
+                <div>
+                  {{ date(i.startsAt, i.timeZone)
+                  }}<small>{{ i.timeZone }}</small>
+                </div>
+              </td>
+              <td data-label="Status"><app-status [value]="i.status" /></td>
+              <td data-label="Details">
+                <a [routerLink]="['/interviews', i.id]">View interview →</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

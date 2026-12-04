@@ -1,0 +1,58 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam componentStyle uml2
+skinparam ArrowColor #172B3B
+skinparam componentBackgroundColor #F7F4EE
+skinparam databaseBackgroundColor #F0E7D5
+title UML Component Diagram — Recruitment Platform
+skinparam componentStyle uml2
+actor Candidate
+actor Recruiter
+component "Angular client" as UI
+interface "Recruitment REST API" as PublicAPI
+component "Recruitment service" as Recruitment {
+  component "REST facade\nSession / CSRF / authorization" as API
+  component "Recruitment workflows\nBuilder / Strategy / validation chain" as Core
+  component "Event dispatcher\nObserver participants / AMQP publisher" as Dispatcher
+  component "Recruitment persistence" as RStore
+}
+component "Notification service" as Notifications {
+  component "Internal REST API" as InboxAPI
+  component "AMQP consumer\nValidation / idempotency" as Consumer
+  component "Inbox persistence" as NStore
+}
+interface "Internal inbox REST API" as InboxInterface
+interface "AMQP 0-9-1" as AMQP
+component "RabbitMQ broker" as Broker
+Candidate -- UI : uses
+Recruiter -- UI : uses
+UI ..> PublicAPI : <<use>>\nHTTP JSON / multipart
+API -- PublicAPI
+API ..> Core : <<use>>
+Core ..> RStore : <<use>>\nlocal transactions
+Dispatcher ..> RStore : <<use>>\ncommitted outbox
+API ..> InboxInterface : <<use>>\nservice-authenticated HTTP
+InboxAPI -- InboxInterface
+InboxAPI ..> NStore : <<use>>
+Consumer ..> NStore : <<use>>
+Broker -- AMQP
+Dispatcher ..> AMQP : <<use>>\npublish / publisher confirms
+Consumer ..> AMQP : <<use>>\nconsume / acknowledge
+note bottom of RStore
+ Own schema: recruitment_q79.
+ Private CV files belong to Recruitment.
+end note
+note bottom of NStore
+ Own schema: notification_q79.
+ No cross-schema table access or foreign keys.
+end note
+legend bottom left
+ Component icon = logical software component.
+ Circle with a solid provider line = provided interface.
+ Dashed arrow labelled «use» = usage dependency, not message flow.
+endlegend
+
+@enduml

@@ -1,0 +1,9 @@
+services:
+  rabbitmq:
+    ports:
+      - '127.0.0.1:15684:5672'
+      - '127.0.0.1:15685:15672'
+  recruitment:
+    ports: ['127.0.0.1:18080:8080']
+  notification:
+    ports: ['127.0.0.1:18081:8081']

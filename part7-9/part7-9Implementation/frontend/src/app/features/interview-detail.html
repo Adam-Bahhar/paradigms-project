@@ -1,0 +1,148 @@
+<div class="container screen-enter">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/interviews">← Interviews</a>
+  </nav>
+  <app-error [message]="error()" />
+  @if (loading() && !interview()) {
+    <p class="loading">Loading interview…</p>
+  }
+  @if (interview(); as i) {
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">
+          {{
+            recruiter ? "Recruitment conversation" : "Your next conversation"
+          }}
+        </p>
+        <h1 tabindex="-1">
+          {{
+            recruiter ? "Interview — " + i.candidateName : "Interview details"
+          }}
+        </h1>
+        <p>{{ i.jobTitle }}</p>
+      </div>
+      <app-status [value]="i.status" />
+    </div>
+    <div class="split">
+      <div class="stack">
+        <section class="card">
+          <h2>Interview details</h2>
+          <dl class="facts">
+            <div>
+              <dt>Date and time</dt>
+              <dd>
+                {{ date(i.startsAt, i.timeZone) }} –
+                {{ date(i.endsAt, i.timeZone) }}
+              </dd>
+            </div>
+            <div>
+              <dt>Time zone</dt>
+              <dd>{{ i.timeZone }}</dd>
+            </div>
+            <div>
+              <dt>Interview mode</dt>
+              <dd>{{ label(i.mode) }}</dd>
+            </div>
+            <div>
+              <dt>{{ i.mode === "ONLINE" ? "Meeting URL" : "Location" }}</dt>
+              <dd>
+                @if (i.mode === "ONLINE") {
+                  <a
+                    [href]="i.details"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open meeting link ↗</a
+                  >
+                } @else {
+                  {{ i.details }}
+                }
+              </dd>
+            </div>
+          </dl>
+          <div class="divider"></div>
+          <a [routerLink]="['/applications', i.applicationId]"
+            >View related application →</a
+          >
+        </section>
+        @if (editing()) {
+          <section class="card">
+            <h2>Reschedule interview</h2>
+            <app-interview-form
+              [applicationId]="i.applicationId"
+              [interview]="i"
+              (saved)="saved($event)"
+              (cancelled)="editing.set(false)"
+            />
+          </section>
+        }
+        @if (recruiter && i.status === "COMPLETED") {
+          <section class="card">
+            <p class="eyebrow">Recruiters only</p>
+            <h2>Private feedback</h2>
+            <p class="small muted">
+              This feedback is visible only to recruiters at your company. It is
+              not shared with the candidate.
+            </p>
+            <div class="field">
+              <label for="feedback">Interview feedback</label
+              ><textarea
+                id="feedback"
+                [formControl]="feedback"
+                maxlength="16000"
+              ></textarea>
+            </div>
+            <button
+              class="button"
+              appGlow
+              [disabled]="loading() || feedback.invalid"
+              (click)="action('FEEDBACK')"
+            >
+              Save private feedback
+            </button>
+          </section>
+        }
+      </div>
+      <aside class="card sticky-aside">
+        <h2>{{ recruiter ? "Manage interview" : "Before you meet" }}</h2>
+        @if (recruiter && i.status === "SCHEDULED") {
+          <div class="stack" style="gap: 12px">
+            <button class="button-secondary" (click)="editing.set(!editing())">
+              {{
+                editing() ? "Hide reschedule form" : "Reschedule interview"
+              }}</button
+            ><button
+              class="button"
+              appGlow
+              (click)="action('COMPLETE')"
+              [disabled]="loading() || !canComplete()"
+            >
+              Mark as completed
+            </button>
+            @if (!canComplete()) {
+              <p class="small muted">
+                Completion is available after the interview starts.
+              </p>
+            }
+            <button
+              class="button-danger"
+              (click)="action('CANCEL')"
+              [disabled]="loading()"
+            >
+              Cancel interview
+            </button>
+          </div>
+        } @else {
+          <p class="muted">
+            {{
+              i.status === "SCHEDULED"
+                ? "Review the role and your experience, check the time zone, and open your meeting link a few minutes before the conversation."
+                : "This interview is " +
+                  label(i.status).toLowerCase() +
+                  ". Its details remain here for reference."
+            }}
+          </p>
+        }
+      </aside>
+    </div>
+  }
+</div>

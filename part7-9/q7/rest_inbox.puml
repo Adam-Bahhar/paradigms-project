@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam componentStyle uml2
+skinparam ArrowColor #172B3B
+skinparam componentBackgroundColor #F7F4EE
+skinparam databaseBackgroundColor #F0E7D5
+title UML Sequence Diagram — Authenticated Inbox Read
+autonumber
+actor User
+participant "facade : NotificationController\nRecruitment service" as R
+participant "api : InboxController\nNotification service" as N
+participant "inbox : InboxRepository" as DB
+User -> R : GET /api/notifications
+activate R
+R -> R : resolve authenticated recipient
+R -> N : GET /internal/notifications\nrecipientId; X-Service-Key
+activate N
+N -> N : authenticate internal service
+N -> DB : findByRecipientIdOrderByOccurredAtDescIdDesc(id)
+activate DB
+DB --> N : recipient's inbox records
+deactivate DB
+N --> R : 200 JSON
+deactivate N
+R --> User : 200 own notifications
+deactivate R
+note over R,N
+ Recipient identity comes from the authenticated session.
+ The browser cannot supply a trusted recipient ID.
+end note
+legend bottom left
+ Filled arrow = synchronous call; dashed arrow = reply.
+ Thin rectangle on a lifeline = execution specification.
+endlegend
+
+@enduml

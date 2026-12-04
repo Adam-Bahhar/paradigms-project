@@ -1,0 +1,778 @@
+[
+  {
+    "service": "recruitment",
+    "method": "POST",
+    "path": "/api/jobs/{jobId}/applications",
+    "controller": "ApplicationController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Incomplete profile blocked by chain",
+      "Submit eligible application",
+      "Duplicate application rejected",
+      "Submit second application"
+    ],
+    "role": "CANDIDATE",
+    "ownership": "candidate own application or recruiter company",
+    "requestDTO": "ApplicationService.Submit",
+    "consumingPage": "Job detail / application list / application detail",
+    "testIds": [
+      "PM-23",
+      "PM-28",
+      "PM-29",
+      "PM-56"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "GET",
+    "path": "/api/applications/mine",
+    "controller": "ApplicationController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Own applications"
+    ],
+    "role": "CANDIDATE",
+    "ownership": "candidate own application or recruiter company",
+    "requestDTO": "none",
+    "consumingPage": "Job detail / application list / application detail",
+    "testIds": [
+      "PM-31"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "GET",
+    "path": "/api/company/applications",
+    "controller": "ApplicationController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Company applicants"
+    ],
+    "role": "RECRUITER",
+    "ownership": "candidate own application or recruiter company",
+    "requestDTO": "none",
+    "consumingPage": "Job detail / application list / application detail",
+    "testIds": [
+      "PM-34"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "GET",
+    "path": "/api/applications/{id}",
+    "controller": "ApplicationController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Application snapshot and history"
+    ],
+    "role": "CANDIDATE or RECRUITER",
+    "ownership": "candidate own application or recruiter company",
+    "requestDTO": "none",
+    "consumingPage": "Job detail / application list / application detail",
+    "testIds": [
+      "PM-32"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "POST",
+    "path": "/api/applications/{id}/status",
+    "controller": "ApplicationController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Progress to SCREENING",
+      "Progress to INTERVIEW",
+      "Cannot offer with unresolved interview",
+      "Progress to OFFERED",
+      "Progress to HIRED",
+      "Terminal status cannot change"
+    ],
+    "role": "RECRUITER",
+    "ownership": "candidate own application or recruiter company",
+    "requestDTO": "ApplicationService.Change",
+    "consumingPage": "Job detail / application list / application detail",
+    "testIds": [
+      "PM-35",
+      "PM-36",
+      "PM-41",
+      "PM-50",
+      "PM-51",
+      "PM-52"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "POST",
+    "path": "/api/applications/{id}/withdraw",
+    "controller": "ApplicationController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Withdraw own application"
+    ],
+    "role": "CANDIDATE",
+    "ownership": "candidate own application or recruiter company",
+    "requestDTO": "ApplicationService.Change",
+    "consumingPage": "Job detail / application list / application detail",
+    "testIds": [
+      "PM-57"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "GET",
+    "path": "/api/candidate/profile",
+    "controller": "CandidateController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Candidate profile",
+      "Private route after logout"
+    ],
+    "role": "CANDIDATE",
+    "ownership": "own profile and current CV",
+    "requestDTO": "none",
+    "consumingPage": "Candidate profile",
+    "testIds": [
+      "PM-24",
+      "PM-65"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "PUT",
+    "path": "/api/candidate/profile",
+    "controller": "CandidateController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Save candidate profile"
+    ],
+    "role": "CANDIDATE",
+    "ownership": "own profile and current CV",
+    "requestDTO": "CandidateService.Profile",
+    "consumingPage": "Candidate profile",
+    "testIds": [
+      "PM-25"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "POST",
+    "path": "/api/candidate/cv",
+    "controller": "CandidateController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Upload PDF CV"
+    ],
+    "role": "CANDIDATE",
+    "ownership": "own profile and current CV",
+    "requestDTO": "multipart PDF file",
+    "consumingPage": "Candidate profile",
+    "testIds": [
+      "PM-26"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "GET",
+    "path": "/api/cv/{id}/download",
+    "controller": "CandidateController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Download private CV"
+    ],
+    "role": "CANDIDATE or RECRUITER",
+    "ownership": "CV owner or recruiter in the submitted application company",
+    "requestDTO": "none",
+    "consumingPage": "Candidate profile / application snapshot",
+    "testIds": [
+      "PM-27"
+    ],
+    "responseContract": "Private PDF bytes",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "GET",
+    "path": "/api/companies/{id}",
+    "controller": "CompanyController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Public company"
+    ],
+    "role": "public",
+    "ownership": "published, unexpired jobs / public company",
+    "requestDTO": "none",
+    "consumingPage": "Job search / company profile",
+    "testIds": [
+      "PM-08"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "GET",
+    "path": "/api/company",
+    "controller": "CompanyController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Own company",
+      "Shared company access"
+    ],
+    "role": "RECRUITER",
+    "ownership": "unattached recruiter creates/joins; current company edits",
+    "requestDTO": "none",
+    "consumingPage": "Recruiter onboarding / company editor",
+    "testIds": [
+      "PM-09",
+      "PM-13"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "POST",
+    "path": "/api/companies",
+    "controller": "CompanyController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Create company and capture join code"
+    ],
+    "role": "RECRUITER",
+    "ownership": "unattached recruiter creates/joins; current company edits",
+    "requestDTO": "CompanyService.Values",
+    "consumingPage": "Recruiter onboarding / company editor",
+    "testIds": [
+      "PM-07"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "POST",
+    "path": "/api/companies/join",
+    "controller": "CompanyController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Join company"
+    ],
+    "role": "RECRUITER",
+    "ownership": "unattached recruiter creates/joins; current company edits",
+    "requestDTO": "CompanyController.Join",
+    "consumingPage": "Recruiter onboarding / company editor",
+    "testIds": [
+      "PM-12"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "PUT",
+    "path": "/api/company",
+    "controller": "CompanyController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Edit company"
+    ],
+    "role": "RECRUITER",
+    "ownership": "unattached recruiter creates/joins; current company edits",
+    "requestDTO": "CompanyService.Values",
+    "consumingPage": "Recruiter onboarding / company editor",
+    "testIds": [
+      "PM-10"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "GET",
+    "path": "/api/notifications",
+    "controller": "NotificationController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Inbox via service REST facade"
+    ],
+    "role": "CANDIDATE or RECRUITER",
+    "ownership": "own inbox; server-derived recipient ID",
+    "requestDTO": "none",
+    "consumingPage": "Notifications / unread navigation badge",
+    "testIds": [
+      "PM-61"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "GET",
+    "path": "/api/notifications/unread-count",
+    "controller": "NotificationController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Unread count"
+    ],
+    "role": "CANDIDATE or RECRUITER",
+    "ownership": "own inbox; server-derived recipient ID",
+    "requestDTO": "none",
+    "consumingPage": "Notifications / unread navigation badge",
+    "testIds": [
+      "PM-62"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "POST",
+    "path": "/api/notifications/{id}/read",
+    "controller": "NotificationController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Mark own notification read"
+    ],
+    "role": "CANDIDATE or RECRUITER",
+    "ownership": "own inbox; server-derived recipient ID",
+    "requestDTO": "none",
+    "consumingPage": "Notifications / unread navigation badge",
+    "testIds": [
+      "PM-63"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "GET",
+    "path": "/api/auth/csrf",
+    "controller": "AuthController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "CSRF token"
+    ],
+    "role": "public",
+    "ownership": "current session",
+    "requestDTO": "none",
+    "consumingPage": "all mutation forms",
+    "testIds": [
+      "PM-01"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "POST",
+    "path": "/api/auth/register",
+    "controller": "AuthController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Register recruiter",
+      "Register colleague",
+      "Register candidate"
+    ],
+    "role": "public",
+    "ownership": "current session",
+    "requestDTO": "AuthController.Register",
+    "consumingPage": "Register",
+    "testIds": [
+      "PM-02",
+      "PM-03",
+      "PM-04"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "POST",
+    "path": "/api/auth/login",
+    "controller": "AuthController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Sign in \u2014 recruiter",
+      "Sign in \u2014 colleague",
+      "Sign in \u2014 recruiter",
+      "Sign in \u2014 candidate",
+      "Sign in \u2014 recruiter",
+      "Sign in \u2014 candidate",
+      "Sign in \u2014 recruiter",
+      "Sign in \u2014 candidate",
+      "Sign in \u2014 recruiter",
+      "Sign in \u2014 candidate"
+    ],
+    "role": "public",
+    "ownership": "current session",
+    "requestDTO": "AuthController.Login",
+    "consumingPage": "Sign in",
+    "testIds": [
+      "PM-58",
+      "PM-11",
+      "PM-58",
+      "PM-60",
+      "PM-58",
+      "PM-60",
+      "PM-58",
+      "PM-60",
+      "PM-58",
+      "PM-60"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "GET",
+    "path": "/api/auth/me",
+    "controller": "AuthController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Current identity"
+    ],
+    "role": "CANDIDATE or RECRUITER",
+    "ownership": "current session",
+    "requestDTO": "none",
+    "consumingPage": "all authenticated pages",
+    "testIds": [
+      "PM-06"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "POST",
+    "path": "/api/auth/logout",
+    "controller": "AuthController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Logout"
+    ],
+    "role": "CANDIDATE or RECRUITER",
+    "ownership": "current session",
+    "requestDTO": "none",
+    "consumingPage": "Account / navigation",
+    "testIds": [
+      "PM-64"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "GET",
+    "path": "/api/interviews",
+    "controller": "InterviewController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "List interviews"
+    ],
+    "role": "CANDIDATE or RECRUITER",
+    "ownership": "candidate own interview or recruiter company; feedback recruiter-only",
+    "requestDTO": "none",
+    "consumingPage": "Application detail / interviews / interview detail",
+    "testIds": [
+      "PM-38"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "GET",
+    "path": "/api/interviews/{id}",
+    "controller": "InterviewController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Candidate interview excludes private feedback"
+    ],
+    "role": "CANDIDATE or RECRUITER",
+    "ownership": "candidate own interview or recruiter company; feedback recruiter-only",
+    "requestDTO": "none",
+    "consumingPage": "Application detail / interviews / interview detail",
+    "testIds": [
+      "PM-43"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "POST",
+    "path": "/api/applications/{id}/interviews",
+    "controller": "InterviewController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Schedule interview",
+      "Schedule a short verification interview"
+    ],
+    "role": "RECRUITER",
+    "ownership": "candidate own interview or recruiter company; feedback recruiter-only",
+    "requestDTO": "InterviewService.Values",
+    "consumingPage": "Application detail / interviews / interview detail",
+    "testIds": [
+      "PM-37",
+      "PM-47"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "PUT",
+    "path": "/api/interviews/{id}",
+    "controller": "InterviewController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Reschedule interview"
+    ],
+    "role": "RECRUITER",
+    "ownership": "candidate own interview or recruiter company; feedback recruiter-only",
+    "requestDTO": "InterviewService.Values",
+    "consumingPage": "Application detail / interviews / interview detail",
+    "testIds": [
+      "PM-39"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "POST",
+    "path": "/api/interviews/{id}/actions",
+    "controller": "InterviewController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Feedback cannot precede completion",
+      "Candidate cannot cancel interview",
+      "Cancel interview",
+      "Complete interview after its start",
+      "Record completed interview feedback"
+    ],
+    "role": "RECRUITER",
+    "ownership": "candidate own interview or recruiter company; feedback recruiter-only",
+    "requestDTO": "InterviewService.Action",
+    "consumingPage": "Application detail / interviews / interview detail",
+    "testIds": [
+      "PM-40",
+      "PM-44",
+      "PM-46",
+      "PM-48",
+      "PM-49"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "GET",
+    "path": "/api/jobs",
+    "controller": "JobController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Strategy newest",
+      "Strategy deadline"
+    ],
+    "role": "public",
+    "ownership": "published, unexpired jobs / public company",
+    "requestDTO": "none",
+    "consumingPage": "Job search / company profile",
+    "testIds": [
+      "PM-19",
+      "PM-20"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "GET",
+    "path": "/api/jobs/{id}",
+    "controller": "JobController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Job details"
+    ],
+    "role": "public or owner-company RECRUITER",
+    "ownership": "published job; draft/closed details restricted to owner company",
+    "requestDTO": "none",
+    "consumingPage": "Job detail / job editor",
+    "testIds": [
+      "PM-21"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "GET",
+    "path": "/api/company/jobs",
+    "controller": "JobController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Company jobs"
+    ],
+    "role": "RECRUITER",
+    "ownership": "own company",
+    "requestDTO": "none",
+    "consumingPage": "Own jobs / new job / job editor",
+    "testIds": [
+      "PM-18"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "POST",
+    "path": "/api/jobs",
+    "controller": "JobController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Builder creates draft",
+      "Candidate cannot create jobs",
+      "Create second draft for withdrawal"
+    ],
+    "role": "RECRUITER",
+    "ownership": "own company",
+    "requestDTO": "JobService.Values",
+    "consumingPage": "Own jobs / new job / job editor",
+    "testIds": [
+      "PM-15",
+      "PM-30",
+      "PM-53"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "PUT",
+    "path": "/api/jobs/{id}",
+    "controller": "JobController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Edit draft"
+    ],
+    "role": "RECRUITER",
+    "ownership": "own company",
+    "requestDTO": "JobService.Values",
+    "consumingPage": "Own jobs / new job / job editor",
+    "testIds": [
+      "PM-16"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "POST",
+    "path": "/api/jobs/{id}/publish",
+    "controller": "JobController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Publish job",
+      "Publish second opening"
+    ],
+    "role": "RECRUITER",
+    "ownership": "own company",
+    "requestDTO": "JobController.Version",
+    "consumingPage": "Own jobs / new job / job editor",
+    "testIds": [
+      "PM-17",
+      "PM-54"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "recruitment",
+    "method": "POST",
+    "path": "/api/jobs/{id}/close",
+    "controller": "JobController.java",
+    "qa": "Postman Docker collection passed",
+    "postmanRequests": [
+      "Close job"
+    ],
+    "role": "RECRUITER",
+    "ownership": "own company",
+    "requestDTO": "JobController.Version",
+    "consumingPage": "Own jobs / new job / job editor",
+    "testIds": [
+      "PM-59"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200/201 success; 400 invalid input; 401 missing authentication; 403 wrong role/CSRF; 404 hidden or missing record; 409 business/version conflict where applicable; CV additionally 413/415; inbox facade additionally 503"
+  },
+  {
+    "service": "notification",
+    "method": "GET",
+    "path": "/internal/notifications",
+    "controller": "InboxController.java",
+    "qa": "Internal service via facade plus InboxIT",
+    "postmanRequests": [],
+    "role": "service credential",
+    "ownership": "recipientId from authenticated Recruitment facade; recipient-owned read mutation",
+    "requestDTO": "recipientId query parameter",
+    "consumingPage": "Notifications through Recruitment facade",
+    "testIds": [
+      "InboxIT / facade Postman coverage"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200 success; 400 invalid recipient input; 403 missing/wrong service key; 404 recipient-owned record missing on read mutation"
+  },
+  {
+    "service": "notification",
+    "method": "GET",
+    "path": "/internal/notifications/unread-count",
+    "controller": "InboxController.java",
+    "qa": "Internal service via facade plus InboxIT",
+    "postmanRequests": [],
+    "role": "service credential",
+    "ownership": "recipientId from authenticated Recruitment facade; recipient-owned read mutation",
+    "requestDTO": "recipientId query parameter",
+    "consumingPage": "Notifications through Recruitment facade",
+    "testIds": [
+      "InboxIT / facade Postman coverage"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200 success; 400 invalid recipient input; 403 missing/wrong service key; 404 recipient-owned record missing on read mutation"
+  },
+  {
+    "service": "notification",
+    "method": "POST",
+    "path": "/internal/notifications/{id}/read",
+    "controller": "InboxController.java",
+    "qa": "Internal service via facade plus InboxIT",
+    "postmanRequests": [],
+    "role": "service credential",
+    "ownership": "recipientId from authenticated Recruitment facade; recipient-owned read mutation",
+    "requestDTO": "InboxController.Recipient JSON body",
+    "consumingPage": "Notifications through Recruitment facade",
+    "testIds": [
+      "InboxIT / facade Postman coverage"
+    ],
+    "responseContract": "JSON view; controller and DTO source are authoritative",
+    "statusContract": "200 success; 400 invalid recipient input; 403 missing/wrong service key; 404 recipient-owned record missing on read mutation"
+  }
+]

@@ -1,0 +1,192 @@
+<div class="container narrow screen-enter">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/recruiter/jobs">← Job openings</a>
+  </nav>
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">A thoughtful introduction</p>
+      <h1 tabindex="-1">
+        {{ job() ? "Edit job opening" : "Create a job opening" }}
+      </h1>
+      <p>Be clear about the work, the expectations and the opportunity.</p>
+    </div>
+    @if (job(); as j) {
+      <app-status [value]="j.status" />
+    }
+  </div>
+  <app-error [message]="error()" />
+  @if (job()?.status === "CLOSED") {
+    <div class="info-banner">
+      This opening is closed. Existing applications remain available, but the
+      job cannot be edited or reopened.
+    </div>
+  }
+  @if(loading()&&!job()){<p class="loading">Loading job opening…</p>}
+  @if(isNew()||job()){
+  <form class="card" [formGroup]="form" (ngSubmit)="save()">
+    <h2>Job details</h2>
+    <p class="muted small">
+      Drafts may be incomplete. All job details and a future deadline are
+      required to publish.
+    </p>
+    <div class="field">
+      <label for="title">Job title</label
+      ><input
+        id="title"
+        formControlName="title"
+        maxlength="160"
+        placeholder="For example: Junior Java Developer"
+      />
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="location">Location</label
+        ><input id="location" formControlName="location" maxlength="160" />
+      </div>
+      <div class="field">
+        <label for="type">Employment type</label
+        ><select id="type" formControlName="employmentType">
+          <option value="FULL_TIME">Full time</option>
+          <option value="PART_TIME">Part time</option>
+          <option value="INTERNSHIP">Internship</option>
+          <option value="CONTRACT">Contract</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="description">About the role</label
+      ><textarea
+        id="description"
+        formControlName="description"
+        maxlength="16000"
+        placeholder="Describe the work and what the person will contribute."
+      ></textarea>
+    </div>
+    <div class="field">
+      <label for="requirements">Requirements</label
+      ><textarea
+        id="requirements"
+        formControlName="requirements"
+        maxlength="16000"
+        placeholder="List the experience, skills and qualities that matter."
+      ></textarea>
+    </div>
+    <div class="field">
+      <label for="deadline">Application deadline</label
+      ><input
+        id="deadline"
+        type="datetime-local"
+        formControlName="deadline"
+      /><span class="help"
+        >Your local time zone: {{ zone }}. Applications close at this exact
+        time.</span
+      >
+    </div>
+    <section class="salary-box">
+      <label class="check-row"
+        ><input
+          type="checkbox"
+          [checked]="salaryEnabled()"
+          (change)="toggleSalary($event)"
+          [disabled]="job()?.status === 'CLOSED'"
+        />Include a salary range</label
+      >
+      <p class="small muted">
+        Monthly gross compensation in EUR. Leave this off if the range is not
+        yet available.
+      </p>
+      @if (salaryEnabled()) {
+        <div class="grid-2">
+          <div class="field">
+            <label for="salary-min">Minimum (EUR / month)</label
+            ><input
+              id="salary-min"
+              type="number"
+              formControlName="salaryMin"
+              min="0"
+              step="0.01"
+            /><label for="salary-min-range" class="small muted"
+              >Quick adjustment — minimum</label
+            ><input
+              class="salary-track"
+              id="salary-min-range"
+              type="range"
+              min="0"
+              max="20000"
+              step="50"
+              [value]="range(form.value.salaryMin)"
+              (input)="slide('salaryMin', $event)"
+              [disabled]="job()?.status === 'CLOSED'"
+              [attr.aria-valuetext]="
+                (form.value.salaryMin ?? 0) + ' EUR per month'
+              "
+            />
+          </div>
+          <div class="field">
+            <label for="salary-max">Maximum (EUR / month)</label
+            ><input
+              id="salary-max"
+              type="number"
+              formControlName="salaryMax"
+              min="0"
+              step="0.01"
+            /><label for="salary-max-range" class="small muted"
+              >Quick adjustment — maximum</label
+            ><input
+              class="salary-track"
+              id="salary-max-range"
+              type="range"
+              min="0"
+              max="20000"
+              step="50"
+              [value]="range(form.value.salaryMax)"
+              (input)="slide('salaryMax', $event)"
+              [disabled]="job()?.status === 'CLOSED'"
+              [attr.aria-valuetext]="
+                (form.value.salaryMax ?? 0) + ' EUR per month'
+              "
+            />
+          </div>
+        </div>
+        <p class="small muted">
+          Sliders cover €0–€20,000. Enter an exact amount directly, including
+          values above this range.
+        </p>
+      }
+    </section>
+    @if (job()?.status !== "CLOSED") {
+      <div class="actions">
+        <button class="button" appGlow [disabled]="loading()">
+          {{
+            loading()
+              ? "Saving…"
+              : job()?.status === "PUBLISHED"
+                ? "Save changes"
+                : "Save draft"
+          }}
+        </button>
+        @if (!job() || job()?.status === "DRAFT") {
+          <button
+            type="button"
+            class="button-secondary"
+            [disabled]="loading()"
+            (click)="save(true)"
+          >
+            Save and publish
+          </button>
+        }
+        @if (job()) {
+          <button
+            type="button"
+            class="button-danger"
+            [disabled]="loading()"
+            (click)="close()"
+          >
+            Close opening
+          </button>
+        }
+      </div>
+    }
+  </form>
+  }
+</div>

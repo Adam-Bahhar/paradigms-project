@@ -1,0 +1,121 @@
+<div class="container screen-enter">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">
+        {{ recruiter ? "Meet your next team member" : "Your next chapter" }}
+      </p>
+      <h1 tabindex="-1">{{ recruiter ? "Applicants" : "My applications" }}</h1>
+      <p>
+        {{
+          recruiter
+            ? "Review experience, follow progress and guide candidates through your recruitment process."
+            : "Every opportunity, every next step. Follow your progress here."
+        }}
+      </p>
+    </div>
+    @if (!recruiter) {
+      <a class="button-secondary" routerLink="/jobs">Explore opportunities ↗</a>
+    }
+  </div>
+  <app-error [message]="error()" />
+  @if(error()){<button class="button-secondary" (click)="load()" [disabled]="loading()" style="margin-bottom:24px">Retry loading applications</button>}
+  <form class="card filter-panel" [formGroup]="form" (ngSubmit)="filter()">
+    <div class="grid-2">
+      <div class="field" style="margin-bottom: 0">
+        <label for="status">Recruitment stage</label
+        ><select id="status" formControlName="status" (change)="filter()">
+          <option value="ALL">All stages</option>
+          @for (
+            s of [
+              "SUBMITTED",
+              "SCREENING",
+              "INTERVIEW",
+              "OFFERED",
+              "HIRED",
+              "REJECTED",
+              "WITHDRAWN",
+            ];
+            track s
+          ) {
+            <option [value]="s">{{ label(s) }}</option>
+          }
+        </select>
+      </div>
+      <div class="field" style="margin-bottom: 0">
+        <label for="job">Job opening</label
+        ><select id="job" formControlName="job" (change)="filter()">
+          <option value="ALL">All openings</option>
+          @for (j of jobs(); track j[0]) {
+            <option [value]="j[0]">{{ j[1] }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </form>
+  <p class="muted small" aria-live="polite">
+    {{ visible().length }} {{ recruiter ? "applicants" : "applications" }}
+  </p>
+  @if (loading()) {
+    <p class="loading">Loading applications…</p>
+  }
+  @if (!loading() && !error() && !visible().length) {
+    <section class="card empty">
+      <div class="empty-icon" aria-hidden="true">◇</div>
+      <h2>
+        {{
+          recruiter
+            ? "Your next connection is ahead."
+            : "Your journey starts with an application."
+        }}
+      </h2>
+      <p>
+        {{
+          recruiter
+            ? "Applications will appear here when candidates apply to your published jobs."
+            : "Explore the available opportunities and apply to a role that fits your experience."
+        }}
+      </p>
+    </section>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <caption class="sr-only">
+          {{
+            recruiter ? "Company applicants" : "Your applications"
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th>{{ recruiter ? "Candidate" : "Opportunity" }}</th>
+            <th>{{ recruiter ? "Job opening" : "Submitted" }}</th>
+            <th>Stage</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of visible(); track a.id) {
+            <tr>
+              <td [attr.data-label]="recruiter ? 'Candidate' : 'Opportunity'">
+                <div>
+                  <a [routerLink]="['/applications', a.id]">{{
+                    recruiter ? a.candidateName : a.jobTitle
+                  }}</a>
+                  @if (recruiter) {
+                    <small>Applied {{ date(a.submittedAt) }}</small>
+                  }
+                </div>
+              </td>
+              <td [attr.data-label]="recruiter ? 'Job opening' : 'Submitted'">
+                {{ recruiter ? a.jobTitle : date(a.submittedAt) }}
+              </td>
+              <td data-label="Stage"><app-status [value]="a.status" /></td>
+              <td data-label="Details">
+                <a [routerLink]="['/applications', a.id]">View application →</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

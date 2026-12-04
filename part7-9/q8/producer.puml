@@ -1,0 +1,77 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam componentStyle uml2
+skinparam ArrowColor #172B3B
+skinparam componentBackgroundColor #F7F4EE
+skinparam databaseBackgroundColor #F0E7D5
+title UML Sequence Diagram — Application Commit and Event Publication
+autonumber
+actor Candidate
+participant "api : ApplicationController" as API
+participant "service : ApplicationService" as S
+participant "recruitmentDb : MySQL" as DB
+participant "timer : TaskScheduler" as Timer
+participant "dispatcher : OutboxDispatcher" as O
+participant "broker : RabbitMQ" as MQ
+Candidate -> API : POST /api/jobs/{id}/applications
+activate API
+API -> S : submit(authenticatedCandidate, jobId, input)
+activate S
+note over S,DB : {transactionScope = ApplicationService.submit}
+  S -> DB : load/lock job and candidate;\nread CV and duplicate context
+  activate DB
+  DB --> S : submission context
+  S -> S : profile/CV → availability → duplicate chain
+  alt eligible
+    S -> DB : persist application, snapshot, CV reference,\nhistory and outbox event
+    DB --> S : writes staged
+    S -> DB : COMMIT through transaction manager
+    DB --> S : committed
+  else ineligible
+    S -> DB : ROLLBACK
+    DB --> S : no business records committed
+  end
+  deactivate DB
+S --> API : created application or domain exception
+deactivate S
+alt transaction committed
+  API --> Candidate : 201 Created
+else validation rolled back
+  API --> Candidate : 400 or 409
+end
+deactivate API
+... periodic dispatcher after business commit ...
+opt this submission committed an outbox event
+Timer -> O : dispatch()
+activate O
+note over O,DB : {transactionScope = one dispatch attempt}
+  O -> DB : lock pending outbox row
+  activate DB
+  DB --> O : committed RecruitmentEvent
+  deactivate DB
+  O -> O : publisher.publish(event)\ninvokes registered notification observers
+  O ->> MQ : basic.publish(persistent JSON, eventId)
+  MQ ->> O : publisher confirm / routing result
+  alt confirmed and routed
+    O -> DB : mark outbox SENT; COMMIT
+    DB --> O : committed
+  else timeout, nack or unroutable
+    O -> DB : retain PENDING; save backoff; COMMIT
+    DB --> O : retry scheduled
+  end
+O --> Timer : dispatch attempt complete
+deactivate O
+end
+note over O,MQ
+ Publication is asynchronous AMQP; publisher confirmation
+ is a separate asynchronous broker message, not an RPC return.
+end note
+legend bottom left
+ Filled arrow = synchronous call; open arrow = asynchronous message.
+ Dashed arrow = reply; alt guards select mutually exclusive outcomes.
+endlegend
+
+@enduml

@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-04",
+  "Q7": {
+    "services": "Independent Maven builds and owned schemas/accounts verified",
+    "REST": "authenticated inbox facade exercised live",
+    "Docker": "healthy private-default deployment at loopback 4300",
+    "Postman": "111 HTTP requests / 65 assertions / zero failures",
+    "browser": "7 passing regression tests; final curated screen capture also passed",
+    "PDF": "5 pages; vector UML, text bounds and rendered pages inspected"
+  },
+  "Q8": {
+    "liveDelivery": "passed",
+    "brokerAndConsumerRecovery": "passed",
+    "restartSessionCvInboxReadPersistence": "passed",
+    "duplicateAndDLQReplay": "passed",
+    "publisherNackUnroutableTimeout": "4 outcome unit cases passed",
+    "PDF": "5 pages including component and two sequence diagrams; inspected"
+  },
+  "Q9": {
+    "workflow": "implemented; actionlint passes; allowlisted artifact summaries",
+    "localPortableDeployment": "native extraction + Docker build/start passed",
+    "remoteRun": "NOT RUN: publication authorization and authenticated GitHub execution needed",
+    "PDF": "2 pages; explicitly records verification boundary"
+  },
+  "remaining": [
+    "Publish authorized Q7\u2013Q9 changes and workflow using authenticated GitHub access",
+    "Inspect actual successful remote Actions run; fix any remote failures",
+    "Record remote run URL/result in Q9 PDF and progress before completion"
+  ],
+  "limitations": [
+    "Native macOS run not performed; Linux-container and image-platform compatibility inspected",
+    "Local test results are not a guarantee of production security or instructor acceptance"
+  ]
+}

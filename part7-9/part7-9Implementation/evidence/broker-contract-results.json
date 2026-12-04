@@ -1,0 +1,5 @@
+{
+  "duplicateDeliveries": "one inbox effect",
+  "invalidSchema": "dead-lettered without inbox write",
+  "explicitReplay": "original eventId retained; no duplicate effect"
+}

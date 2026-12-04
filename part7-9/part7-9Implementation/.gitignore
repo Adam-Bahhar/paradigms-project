@@ -1,0 +1,12 @@
+**/target/
+**/node_modules/
+**/.angular/
+.env
+storage/
+test-results/
+playwright-report/
+*.log
+
+*.local.json
+**/out-tsc/
+**/dist/

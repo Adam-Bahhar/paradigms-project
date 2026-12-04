@@ -1,0 +1,69 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam componentStyle uml2
+skinparam ArrowColor #172B3B
+skinparam componentBackgroundColor #F7F4EE
+skinparam databaseBackgroundColor #F0E7D5
+title UML Sequence Diagram — Notification Consumption and Recovery
+autonumber
+participant "broker : RabbitMQ" as MQ
+participant "consumer : NotificationConsumer" as N
+participant "inbox : InboxService" as I
+participant "notificationDb : MySQL" as DB
+participant "deadLetters : Queue" as DLQ
+MQ ->> N : basic.deliver(envelope, deliveryTag)
+activate N
+N -> N : deserialize; validate envelope
+alt invalid envelope
+  N ->> MQ : basic.nack(tag, requeue=false)
+  MQ ->> DLQ : route through dead-letter exchange
+else valid envelope and transaction succeeds
+  N -> I : accept(envelope)
+  activate I
+  note over I,DB : {transactionScope = InboxService.accept}
+    I -> DB : check processed eventId
+    activate DB
+    DB --> I : processing state
+    alt event already processed
+      I -> I : skip duplicate inbox writes
+    else event not processed
+      I -> DB : insert inbox rows + processed-event marker
+      DB --> I : writes staged
+    end
+    I -> DB : COMMIT through transaction manager
+    DB --> I : committed
+    deactivate DB
+  I --> N : processing complete
+  deactivate I
+  N ->> MQ : basic.ack(tag)
+else valid envelope and all three attempts fail
+  N -> N : initialise attempt = 0
+  loop attempt < 3
+    N -> I : accept(envelope)
+    activate I
+    I -> DB : attempt local transaction
+    DB --> I : persistence failure
+    I -> DB : ROLLBACK
+    I --> N : runtime exception
+    deactivate I
+    N -> N : increment attempt
+  end
+  N ->> MQ : basic.nack(tag, requeue=false)
+  MQ ->> DLQ : route through dead-letter exchange
+end
+deactivate N
+note over N,DB
+ A crash after COMMIT but before basic.ack can cause redelivery.
+ The original eventId prevents a second visible inbox effect.
+ Transient failures use bounded backoff; successful retries
+ follow the transaction-success path shown above.
+end note
+legend bottom left
+ Open arrow = asynchronous AMQP message; dashed arrow = reply.
+ Lifelines are typed instances; rectangles show execution specifications.
+endlegend
+
+@enduml

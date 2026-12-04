@@ -1,0 +1,121 @@
+<div class="container screen-enter">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Make a lasting introduction</p>
+      <h1 tabindex="-1">My profile</h1>
+      <p>Share your experience, strengths and the work you want to do next.</p>
+    </div>
+  </div>
+  <app-error [message]="error()" />
+  @if (loading() && !profile()) {
+    <p class="loading">Loading your profile…</p>
+  }
+  @if (profile(); as p) {
+    <div class="split">
+      <form class="card" [formGroup]="form" (ngSubmit)="save()">
+        <div class="profile-head">
+          <div class="profile-avatar" aria-hidden="true">
+            {{ p.name.charAt(0) }}
+          </div>
+          <div>
+            <h2 style="margin-bottom: 4px">{{ p.name }}</h2>
+            <p class="muted" style="margin: 0">Professional profile</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="name">Full name</label
+          ><input
+            id="name"
+            formControlName="name"
+            autocomplete="name"
+            maxlength="120"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="summary">Professional summary</label
+          ><textarea
+            id="summary"
+            formControlName="summary"
+            maxlength="16000"
+            placeholder="Introduce your experience and the value you bring."
+          ></textarea
+          ><span class="help"
+            >A summary and PDF CV are required before you apply.</span
+          >
+        </div>
+        <div class="field">
+          <label for="skills">Skills</label
+          ><textarea
+            id="skills"
+            formControlName="skills"
+            maxlength="16000"
+            placeholder="For example: Java, Spring Boot, SQL, problem solving"
+          ></textarea>
+        </div>
+        <div class="field">
+          <label for="education">Education</label
+          ><textarea
+            id="education"
+            formControlName="education"
+            maxlength="16000"
+          ></textarea>
+        </div>
+        <div class="field">
+          <label for="experience">Experience</label
+          ><textarea
+            id="experience"
+            formControlName="experience"
+            maxlength="16000"
+          ></textarea>
+        </div>
+        <div class="actions">
+          <button class="button" appGlow [disabled]="loading()">
+            {{ loading() ? "Saving…" : "Save profile" }}</button
+          ><span class="small muted" aria-live="polite">{{
+            dirty() ? "You have unsaved changes." : "All changes saved."
+          }}</span>
+        </div>
+      </form>
+      <aside class="stack">
+        <section class="card">
+          <h2>Your CV</h2>
+          <p class="small muted">
+            Give recruiters a clear view of your experience.
+          </p>
+          @if (p.cv; as cv) {
+            <div class="info-banner">
+              <strong>{{ cv.name }}</strong>
+              <p class="small">
+                Uploaded {{ date(cv.uploadedAt) }} ·
+                {{ (cv.size / 1024).toFixed(0) }} KB
+              </p>
+              <a [href]="'/api/cv/' + cv.id + '/download'">Download PDF ↓</a>
+            </div>
+          }
+          <div class="upload-zone">
+            <label class="field-label" for="cv">{{
+              p.cv ? "Replace PDF CV" : "Upload PDF CV"
+            }}</label>
+            <p class="small muted">PDF only · Up to 5 MiB · Unencrypted</p>
+            <input
+              id="cv"
+              type="file"
+              accept="application/pdf,.pdf"
+              (change)="upload($event)"
+              [disabled]="loading()"
+            />
+          </div>
+        </section>
+        <section class="card">
+          <p class="eyebrow">Good to know</p>
+          <h3>Your applications stay yours.</h3>
+          <p class="small muted">
+            Updates to your profile or CV won’t change documents already
+            submitted with an application.
+          </p>
+        </section>
+      </aside>
+    </div>
+  }
+</div>

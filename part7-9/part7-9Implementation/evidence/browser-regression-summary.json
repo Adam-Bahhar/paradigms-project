@@ -1,0 +1,40 @@
+{
+  "stats": {
+    "startTime": "2026-12-04T20:18:41.410Z",
+    "duration": 53162.505,
+    "expected": 7,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "name": "public pages remain readable and accessible at narrow widths",
+      "passed": true
+    },
+    {
+      "name": "authenticated pages have readable accessible controls for both roles",
+      "passed": true
+    },
+    {
+      "name": "keyboard navigation, salary slider, pointer highlight and stale identity recover",
+      "passed": true
+    },
+    {
+      "name": "connected UI recruitment journey uses real services and preserves unsaved profile edits",
+      "passed": true
+    },
+    {
+      "name": "network failure retry keeps job filters and unsaved form values",
+      "passed": true
+    },
+    {
+      "name": "typography respects increased text size and narrow reflow",
+      "passed": true
+    },
+    {
+      "name": "all approved screen concepts render with live data",
+      "passed": true
+    }
+  ]
+}

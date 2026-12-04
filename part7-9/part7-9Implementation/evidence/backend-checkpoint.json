@@ -1,0 +1,16 @@
+{
+  "checkpoint": "P02-P05 partial",
+  "recruitmentUnit": {
+    "tests": 6,
+    "failures": 0
+  },
+  "recruitmentMysqlIntegration": {
+    "tests": 4,
+    "failures": 0
+  },
+  "notificationMysqlIntegration": {
+    "tests": 3,
+    "failures": 0
+  },
+  "remaining": "Broader concurrency, messaging failure and HTTP/browser tests; no frontend implementation yet."
+}

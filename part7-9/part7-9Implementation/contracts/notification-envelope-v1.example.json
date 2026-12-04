@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "eventId": "7c607d38-b131-4f4b-97fd-33055f849ead",
+  "eventType": "APPLICATION_SUBMITTED",
+  "occurredAt": "2026-12-04T12:00:00Z",
+  "aggregateType": "APPLICATION",
+  "aggregateId": 42,
+  "aggregateVersion": 0,
+  "correlationId": "7c607d38-b131-4f4b-97fd-33055f849ead",
+  "messages": [
+    {
+      "recipientId": 7,
+      "type": "APPLICATION_SUBMITTED",
+      "title": "New application",
+      "body": "Emma Wilson applied for Junior Java Developer.",
+      "targetType": "APPLICATION",
+      "targetId": 42
+    }
+  ]
+}

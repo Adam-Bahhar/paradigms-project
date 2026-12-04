@@ -1,0 +1,55 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam componentStyle uml2
+skinparam ArrowColor #172B3B
+skinparam componentBackgroundColor #F7F4EE
+skinparam databaseBackgroundColor #F0E7D5
+title UML Activity Diagram — GitHub Actions CI/CD
+start
+:Receive push, pull-request or manual trigger;
+:Initialize runner, source checkout, Java / Node,\ncredentials and isolated database / broker\n{stopOnFirstFailure = true};
+if (Initialization successful?) then ([passed])
+  :Compile and test both Java services and Angular\n{stopOnFirstFailure = true};
+  if (Build and test stages successful?) then ([passed])
+    :Build Docker images;
+    if (Images built successfully?) then ([passed])
+      :Deploy to GitHub-hosted runner's Docker engine; 
+      :Wait for container health;
+      if (Deployment healthy?) then ([healthy])
+        :Run Postman, API security / concurrency,\nand browser / accessibility checks\n{stopOnFirstFailure = true};
+        if (Verification successful?) then ([passed])
+          :Record verification success;
+        else ([failed])
+          :Record stage failure;
+        endif
+      else ([failed])
+        :Record stage failure;
+      endif
+    else ([failed])
+      :Record stage failure;
+    endif
+  else ([failed])
+    :Record stage failure;
+  endif
+else ([failed])
+  :Record initialization failure;
+endif
+:Collect and upload available verification reports\n{always};
+:Remove ephemeral containers and volumes\n{always};
+if (Any required step failed?) then ([yes])
+  :Workflow result = failure;
+else ([no])
+  :Workflow result = success;
+endif
+stop
+legend bottom left
+ Filled circle = initial node; bullseye = activity final node.
+ Rounded rectangle = action; diamond = decision / merge.
+ [condition] = guard; arrows = control flow.
+ Braces show execution constraints on an action.
+endlegend
+
+@enduml

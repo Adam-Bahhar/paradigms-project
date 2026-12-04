@@ -1,0 +1,52 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam componentStyle uml2
+skinparam ArrowColor #172B3B
+skinparam componentBackgroundColor #F7F4EE
+skinparam databaseBackgroundColor #F0E7D5
+title UML Component Diagram — Asynchronous Notifications
+component "Recruitment service" as Recruitment {
+  component "Application / interview workflows" as Workflows
+  component "Outbox persistence" as Outbox
+  component "Scheduled outbox dispatcher\nObserver publisher" as Publisher
+}
+component "RabbitMQ broker" as Broker {
+  component "recruitment.events.v1\nDurable topic exchange" as Exchange
+  component "notification.inbox.v1\nDurable queue" as Queue
+  component "notification.dead.v1\nDead-letter exchange" as DLX
+  component "notification.inbox.v1.dlq\nDurable dead-letter queue" as DLQ
+}
+component "Notification service" as Notification {
+  component "Envelope consumer" as Consumer
+  component "Transactional inbox service" as Inbox
+  component "Inbox + processed-event persistence" as Store
+}
+interface "AMQP 0-9-1" as AMQP
+Broker -- AMQP
+Workflows ..> Outbox : <<use>>\natomic local transaction
+Publisher ..> Outbox : <<use>>\nread committed / mark SENT
+Publisher ..> AMQP : <<use>>\npersistent publish / confirms
+Consumer ..> AMQP : <<use>>\nconsume / ack / nack
+Exchange ..> Queue : <<flow>>\nbinding: notification.requested.v1
+Queue ..> DLX : <<flow>>\nrejected without requeue
+DLX ..> DLQ : <<flow>>\nbinding: notification.failed.v1
+Consumer ..> Inbox : <<use>>\nvalidated envelope
+Inbox ..> Store : <<use>>\ncommit before acknowledgement
+note bottom of Publisher
+ Broker failures leave the outbox pending.
+ Confirmation does not mean inbox delivery.
+end note
+note bottom of Inbox
+ eventId / recipientId uniqueness protects inbox effects.
+ Repeated delivery preserves the original eventId.
+end note
+legend bottom left
+ UML components represent services and broker resources.
+ Provided interface ball + solid line = protocol provider.
+ Dashed «use» = usage dependency; «flow» = information flow.
+endlegend
+
+@enduml

@@ -1,0 +1,159 @@
+<div class="container screen-enter">
+  @if (own) {
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Your recruitment workspace</p>
+        <h1 tabindex="-1">Job openings</h1>
+        <p>Create thoughtful opportunities. Find the right people.</p>
+      </div>
+      <a class="button" routerLink="/recruiter/jobs/new" appGlow
+        >＋ Create job</a
+      >
+    </div>
+  } @else {
+    <section class="hero">
+      <p class="eyebrow">Good work. Great possibilities.</p>
+      <h1 tabindex="-1">Find your next career move.</h1>
+      <p>
+        Discover opportunities with thoughtful teams, and take the next step
+        with confidence.
+      </p>
+      <div class="hero-rule"></div>
+    </section>
+  }
+  <app-error [message]="error()" />
+  <form class="card filter-panel" [formGroup]="filters" (ngSubmit)="search()">
+    <div class="filters">
+      <div class="field">
+        <label for="keyword">{{
+          own ? "Job title" : "What are you looking for?"
+        }}</label
+        ><input
+          id="keyword"
+          formControlName="keyword"
+          placeholder="Job title or keyword"
+          type="search"
+        />
+      </div>
+      <div class="field">
+        <label for="location">Location</label
+        ><input
+          id="location"
+          formControlName="location"
+          placeholder="City or region"
+          type="search"
+        />
+      </div>
+      <div class="field">
+        <label for="employment">Employment type</label
+        ><select id="employment" formControlName="employmentType">
+          <option value="">All types</option>
+          <option value="FULL_TIME">Full time</option>
+          <option value="PART_TIME">Part time</option>
+          <option value="INTERNSHIP">Internship</option>
+          <option value="CONTRACT">Contract</option>
+        </select>
+      </div>
+      <button class="button" appGlow [disabled]="loading()">
+        Search jobs <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </form>
+  @if (own) {
+    <div class="tabs" aria-label="Job status filters">
+      @for (s of ["ALL", "PUBLISHED", "DRAFT", "CLOSED"]; track s) {
+        <button
+          [class.selected]="stage() === s"
+          [attr.aria-pressed]="stage() === s"
+          (click)="tab(s)"
+        >
+          {{ label(s) }} ({{ s === "ALL" ? jobs().length : count(s) }})
+        </button>
+      }
+    </div>
+  }
+  <div class="list-toolbar">
+    <p aria-live="polite">
+      <strong>{{ visible().length }}</strong>
+      {{ own ? "job openings" : "opportunities" }}
+      <button class="link-button" (click)="clear()">Clear filters</button>
+    </p>
+    @if (!own) {
+      <div class="sort" [formGroup]="filters">
+        <label for="sort">Sort by</label
+        ><select id="sort" formControlName="sort" (change)="search()">
+          <option value="NEWEST">Newest first</option>
+          <option value="DEADLINE">Closing soon</option>
+        </select>
+      </div>
+    }
+  </div>
+  @if (loading()) {
+    <p class="loading" role="status">Finding opportunities…</p>
+  }
+  @if (!loading() && !error() && !visible().length) {
+    <section class="card empty">
+      <div class="empty-icon" aria-hidden="true">◇</div>
+      <h2>
+        {{
+          own ? "Your next hire starts here." : "No matching opportunities yet."
+        }}
+      </h2>
+      <p>
+        {{
+          own
+            ? "Create your first draft and publish it when you are ready."
+            : "Try a broader keyword or another location."
+        }}
+      </p>
+      @if (own) {
+        <a class="button" routerLink="/recruiter/jobs/new">Create a job</a>
+      } @else {
+        <button class="button-secondary" (click)="clear()">
+          Clear filters
+        </button>
+      }
+    </section>
+  }
+  <div class="job-list">
+    @for (j of visible(); track j.id) {
+      <article class="job-card">
+        <div class="company-mark" aria-hidden="true">
+          {{ j.companyName.charAt(0) }}
+        </div>
+        <div class="job-main">
+          <div class="actions" style="justify-content: space-between">
+            <h2>
+              <a
+                [routerLink]="
+                  own ? ['/recruiter/jobs', j.id, 'edit'] : ['/jobs', j.id]
+                "
+                >{{ j.title || "Untitled draft" }}</a
+              >
+            </h2>
+            @if (own) {
+              <app-status [value]="j.status" />
+            }
+          </div>
+          <p class="muted" style="margin-bottom: 4px">
+            {{ j.companyName }} · {{ j.location || "Location not set" }}
+          </p>
+          <div class="job-meta">
+            <span>{{ label(j.employmentType) || "Type not set" }}</span
+            ><span>{{ salary(j) }}</span>
+          </div>
+          <div class="job-foot">
+            <span class="tag">{{
+              own && !j.available && j.status === "PUBLISHED"
+                ? "Deadline passed"
+                : "Apply by " + date(j.deadline)
+            }}</span
+            ><span class="small muted"
+              >{{ own ? "Manage opening" : "View opportunity" }} ↗</span
+            >
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+</div>

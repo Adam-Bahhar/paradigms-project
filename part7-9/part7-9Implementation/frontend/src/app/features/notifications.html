@@ -1,0 +1,67 @@
+<div class="container narrow screen-enter">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Stay in the know</p>
+      <h1 tabindex="-1">Notifications</h1>
+      <p>
+        Application updates, interview details and the next steps that matter.
+      </p>
+    </div>
+    <button class="button-secondary" (click)="load()" [disabled]="loading()">
+      Refresh inbox
+    </button>
+  </div>
+  <app-error [message]="error()" />
+  <div class="tabs" aria-label="Notification filters">
+    @for (t of ["ALL", "UNREAD", "APPLICATIONS", "INTERVIEWS"]; track t) {
+      <button
+        [class.selected]="tab() === t"
+        [attr.aria-pressed]="tab() === t"
+        (click)="select(t)"
+      >
+        {{ label(t) }}
+      </button>
+    }
+  </div>
+  @if (loading()) {
+    <p class="loading">Updating your inbox…</p>
+  }
+  @if (!loading() && !error() && !visible().length) {
+    <section class="card empty">
+      <div class="empty-icon" aria-hidden="true">◇</div>
+      <h2>You’re all caught up.</h2>
+      <p>
+        New updates will appear here when an application or interview changes.
+      </p>
+    </section>
+  } @else {
+    <div style="border: 1px solid var(--border); border-radius: 10px">
+      @for (n of visible(); track n.id) {
+        <article class="notice" [class.unread]="!n.readAt">
+          <div class="notice-icon" aria-hidden="true">
+            {{ n.type.startsWith("INTERVIEW") ? "◷" : "◇" }}
+          </div>
+          <div class="notice-body">
+            <h2>{{ n.title }}</h2>
+            <p>{{ n.body }}</p>
+            <time [attr.datetime]="n.occurredAt">{{ date(n.occurredAt) }}</time>
+          </div>
+          <div class="notice-actions">
+            <a [routerLink]="target(n)">View details →</a>
+            @if (!n.readAt) {
+              <button
+                class="link-button"
+                (click)="read(n)"
+                [disabled]="loading()"
+              >
+                Mark as read
+              </button>
+            } @else {
+              <span class="small muted">Read</span>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</div>

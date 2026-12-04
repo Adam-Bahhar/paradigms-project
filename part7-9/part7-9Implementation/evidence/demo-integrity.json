@@ -1,0 +1,35 @@
+{
+  "project": "recruitment-q79",
+  "counts": {
+    "companies": 3,
+    "users": 11,
+    "cv_documents": 6,
+    "jobs": 12,
+    "applications": 12,
+    "interviews": 5
+  },
+  "applicationStages": {
+    "INTERVIEW": "3",
+    "SUBMITTED": "2",
+    "SCREENING": "2",
+    "REJECTED": "2",
+    "OFFERED": "1",
+    "HIRED": "1",
+    "WITHDRAWN": "1"
+  },
+  "invariantViolations": {
+    "scheduled terminal interview": 0,
+    "interview without historical stage": 0,
+    "duplicate application": 0,
+    "unavailable published job": 0,
+    "bad salary range": 0,
+    "history before submission": 0,
+    "invalid interview duration": 0,
+    "CV uploaded after application": 0,
+    "missing snapshot": 0,
+    "draft public availability": 0
+  },
+  "cvHashesVerified": 6,
+  "notificationCount": 30,
+  "schemaIsolation": "passed"
+}

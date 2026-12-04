@@ -1,0 +1,56 @@
+server:
+  port: 8080
+  error:
+    include-message: never
+    include-stacktrace: never
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/recruitment_q79?connectionTimeZone=UTC}
+    username: ${DB_USERNAME:recruitment}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USERNAME}
+    password: ${RABBIT_PASSWORD}
+    virtual-host: /recruitment
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        acknowledge-mode: manual
+        default-requeue-rejected: false
+        prefetch: 10
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+  health:
+    rabbit:
+      enabled: false
+app:
+  internal-secret: ${INTERNAL_SECRET}
+  notification-url: ${NOTIFICATION_URL:http://localhost:8081}
+  cv-directory: ${CV_DIRECTORY:./storage/cvs}
+  demo: ${DEMO_DATA:false}
+spring.session.jdbc.initialize-schema: never
+server.servlet.session.cookie.http-only: true
+server.servlet.session.cookie.same-site: lax
+server.servlet.session.cookie.secure: ${COOKIE_SECURE:false}
+server.servlet.session.timeout: 60m

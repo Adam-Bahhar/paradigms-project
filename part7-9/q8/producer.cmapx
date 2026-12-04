@@ -1,0 +1,9 @@
+<map id="producer_map" name="producer_map">
+<area shape="rect" id="id1" href="eligible" title="eligible" alt="" coords="695,356,747,373"/>
+<area shape="rect" id="id2" href="ineligible" title="ineligible" alt="" coords="623,531,688,548"/>
+<area shape="rect" id="id3" href="transaction" title="transaction" alt="" coords="108,679,184,696"/>
+<area shape="rect" id="id4" href="confirmed" title="confirmed" alt="" coords="1027,1146,1104,1163"/>
+<area shape="rect" id="id5" href="validation" title="validation" alt="" coords="36,742,115,760"/>
+<area shape="rect" id="id6" href="timeout," title="timeout," alt="" coords="954,1241,1089,1258"/>
+<area shape="rect" id="id7" href="this" title="this" alt="" coords="995,859,1277,876"/>
+</map>

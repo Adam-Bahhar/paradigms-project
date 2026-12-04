@@ -1,0 +1,174 @@
+{
+  "java": [
+    {
+      "name": "ro.fils.notification.InboxIT",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "25.685"
+    },
+    {
+      "name": "ro.fils.notification.ConsumerTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.27"
+    },
+    {
+      "name": "ro.fils.recruitment.RecruitmentIT",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "15.9"
+    },
+    {
+      "name": "ro.fils.recruitment.CvStorageTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "1.471"
+    },
+    {
+      "name": "ro.fils.recruitment.OutboxTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "3.878"
+    },
+    {
+      "name": "ro.fils.recruitment.PatternTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.03"
+    },
+    {
+      "name": "ro.fils.recruitment.ReminderTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.217"
+    }
+  ],
+  "postman": null,
+  "browser": {
+    "startTime": "2026-12-04T20:24:02.477Z",
+    "duration": 25217.429999999997,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "checks": {
+    "api-security-concurrency": [
+      {
+        "check": "email uniqueness is case insensitive",
+        "status": "passed"
+      },
+      {
+        "check": "company code is absent from ordinary reads",
+        "status": "passed"
+      },
+      {
+        "check": "other candidate cannot download private CV",
+        "status": "passed"
+      },
+      {
+        "check": "unreadable PDF is rejected",
+        "status": "passed"
+      },
+      {
+        "check": "wrong file type is rejected",
+        "status": "passed"
+      },
+      {
+        "check": "oversized PDF is rejected",
+        "status": "passed"
+      },
+      {
+        "check": "encrypted PDF is rejected",
+        "status": "passed"
+      },
+      {
+        "check": "exact 5 MiB parseable PDF is accepted",
+        "status": "passed"
+      },
+      {
+        "check": "stale job edit conflicts",
+        "status": "passed"
+      },
+      {
+        "check": "concurrent duplicate submission yields one success and one conflict",
+        "status": "passed"
+      },
+      {
+        "check": "other candidate cannot read application",
+        "status": "passed"
+      },
+      {
+        "check": "submitted CV bytes/reference survive current-CV replacement",
+        "status": "passed"
+      },
+      {
+        "check": "stage skipping rejected",
+        "status": "passed"
+      },
+      {
+        "check": "stale interview edit conflicts",
+        "status": "passed"
+      },
+      {
+        "check": "in-person interview retains a meaningful meeting location",
+        "status": "passed"
+      },
+      {
+        "check": "invalid interview zone/duration/past start rejected",
+        "status": "passed"
+      },
+      {
+        "check": "candidate response excludes feedback key",
+        "status": "passed"
+      },
+      {
+        "check": "offer blocked by scheduled interview",
+        "status": "passed"
+      },
+      {
+        "check": "future interview cannot be completed",
+        "status": "passed"
+      },
+      {
+        "check": "withdrawal atomically cancels scheduled interview",
+        "status": "passed"
+      },
+      {
+        "check": "terminal application rejects reapplication",
+        "status": "passed"
+      },
+      {
+        "check": "other candidate cannot mark notification read",
+        "status": "passed"
+      },
+      {
+        "check": "queue-to-inbox asynchronous delivery",
+        "status": "passed"
+      }
+    ],
+    "concurrency-results": {
+      "simultaneousCompanyCreation": "one company membership; second action conflicts",
+      "simultaneousCompanyJoin": "one membership; competing join conflicts",
+      "staleJobUpdates": "one success, one conflict",
+      "competingStageChanges": "one success, one conflict",
+      "schedulingVersusRejection": "terminal application has no scheduled interviews",
+      "schedulingVersusWithdrawal": "withdrawn application has no scheduled interviews",
+      "concurrentProfileEdits": "one success, one conflict"
+    }
+  }
+}

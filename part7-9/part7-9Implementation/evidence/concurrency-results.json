@@ -1,0 +1,9 @@
+{
+  "simultaneousCompanyCreation": "one company membership; second action conflicts",
+  "simultaneousCompanyJoin": "one membership; competing join conflicts",
+  "staleJobUpdates": "one success, one conflict",
+  "competingStageChanges": "one success, one conflict",
+  "schedulingVersusRejection": "terminal application has no scheduled interviews",
+  "schedulingVersusWithdrawal": "withdrawn application has no scheduled interviews",
+  "concurrentProfileEdits": "one success, one conflict"
+}

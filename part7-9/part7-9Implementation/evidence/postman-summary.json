@@ -1,0 +1,36 @@
+{
+  "requestTests": 65,
+  "summary": {
+    "iterations": {
+      "executed": 1,
+      "errors": 0
+    },
+    "executedRequests": {
+      "executed": 111,
+      "errors": 0
+    },
+    "prerequestScripts": {
+      "executed": 66,
+      "errors": 0
+    },
+    "postresponseScripts": {
+      "executed": 65,
+      "errors": 0
+    },
+    "tests": {
+      "executed": 65,
+      "failed": 0,
+      "passed": 65,
+      "skipped": 0
+    },
+    "timeStats": {
+      "responseAverage": 40.342342342342356,
+      "responseMin": 7,
+      "responseMax": 188,
+      "responseStandardDeviation": 29.627870825433398
+    }
+  },
+  "runError": false,
+  "environment": "Docker at loopback 4301",
+  "containsSessionTokens": false
+}

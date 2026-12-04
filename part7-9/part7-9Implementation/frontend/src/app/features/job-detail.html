@@ -1,0 +1,129 @@
+<div class="container screen-enter">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/jobs">← All opportunities</a>
+  </nav>
+  <app-error [message]="error()" />
+  @if (loading() && !job()) {
+    <p class="loading">Loading opportunity…</p>
+  }
+  @if (job(); as j) {
+    <div class="detail-title">
+      <div class="company-mark" aria-hidden="true">
+        {{ j.companyName.charAt(0) }}
+      </div>
+      <div>
+        <h1 tabindex="-1">{{ j.title }}</h1>
+        <p>
+          <a [routerLink]="['/companies', j.companyId]">{{ j.companyName }}</a>
+          · {{ j.location }}
+        </p>
+      </div>
+    </div>
+    <div class="split">
+      <div class="stack">
+        <section class="card">
+          <p class="eyebrow">The opportunity</p>
+          <h2>About the role</h2>
+          <p class="prose">{{ j.description }}</p>
+          <div class="divider"></div>
+          <h2>What you’ll bring</h2>
+          <p class="prose">{{ j.requirements }}</p>
+        </section>
+        @if (applyOpen()) {
+          <section id="apply" class="card">
+            <h2>Your application</h2>
+            <p class="muted">
+              Your current profile and PDF CV will be saved with this
+              application. Later changes won’t alter what you submit today.
+            </p>
+            <form [formGroup]="form" (ngSubmit)="submit()">
+              <div class="field">
+                <label for="coverLetter"
+                  >Cover letter <span class="muted">(optional)</span></label
+                ><textarea
+                  id="coverLetter"
+                  formControlName="coverLetter"
+                  maxlength="8000"
+                  placeholder="Tell the team why this opportunity interests you."
+                ></textarea>
+              </div>
+              <div class="actions">
+                <button class="button" appGlow [disabled]="loading()">
+                  {{ loading() ? "Submitting…" : "Submit application" }}</button
+                ><button
+                  type="button"
+                  class="button-secondary"
+                  (click)="applyOpen.set(false)"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </section>
+        }
+      </div>
+      <aside class="card sticky-aside">
+        <h2>At a glance</h2>
+        <dl class="facts">
+          <div>
+            <dt>Employment</dt>
+            <dd>{{ label(j.employmentType) }}</dd>
+          </div>
+          <div>
+            <dt>Location</dt>
+            <dd>{{ j.location }}</dd>
+          </div>
+          <div>
+            <dt>Compensation</dt>
+            <dd>{{ salary(j) }}</dd>
+          </div>
+          <div>
+            <dt>Application deadline</dt>
+            <dd>{{ date(j.deadline) }}</dd>
+          </div>
+        </dl>
+        <div class="divider"></div>
+        @if (applied(); as a) {
+          <p class="muted">You have already applied to this opportunity.</p>
+          <a
+            class="button-secondary full"
+            [routerLink]="['/applications', a.id]"
+            >View your application</a
+          >
+        } @else if (!j.available) {
+          <p class="muted">This opening is not accepting applications.</p>
+        } @else if (!api.user()) {
+          <a
+            class="button full"
+            appGlow
+            routerLink="/login"
+            [queryParams]="{ returnUrl: '/jobs/' + j.id }"
+            >Sign in to apply →</a
+          >
+        } @else if (api.user()?.role === "CANDIDATE") {
+          @if (ready()) {
+            <button
+              class="button full"
+              appGlow
+              (click)="applyOpen.set(true)"
+              [disabled]="applyOpen()"
+            >
+              Apply for this role →
+            </button>
+          } @else {
+            <p class="small muted">
+              Add your professional summary and PDF CV before applying.
+            </p>
+            <a class="button full" routerLink="/candidate/profile"
+              >Complete your profile</a
+            >
+          }
+        } @else {
+          <p class="small muted">
+            Applications are available to candidate accounts.
+          </p>
+        }
+      </aside>
+    </div>
+  }
+</div>

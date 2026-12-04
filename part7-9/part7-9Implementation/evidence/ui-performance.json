@@ -1,0 +1,31 @@
+{
+  "method": "Headless Chromium, local Docker, one cold context per viewport; observations, not a Lighthouse score or network benchmark",
+  "results": [
+    {
+      "width": 1440,
+      "cls": 0,
+      "lcp": 1008,
+      "longTasks": [],
+      "transferBytes": 389140,
+      "apiRequests": [
+        "/api/auth/me",
+        "/api/jobs"
+      ],
+      "bodyFontPx": 17,
+      "horizontalOverflow": false
+    },
+    {
+      "width": 390,
+      "cls": 0.02925901514423077,
+      "lcp": 356,
+      "longTasks": [],
+      "transferBytes": 389140,
+      "apiRequests": [
+        "/api/auth/me",
+        "/api/jobs"
+      ],
+      "bodyFontPx": 17,
+      "horizontalOverflow": false
+    }
+  ]
+}

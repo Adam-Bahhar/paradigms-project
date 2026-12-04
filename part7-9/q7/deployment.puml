@@ -1,0 +1,59 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam componentStyle uml2
+skinparam ArrowColor #172B3B
+skinparam componentBackgroundColor #F7F4EE
+skinparam databaseBackgroundColor #F0E7D5
+title UML Deployment Diagram — Local Docker Compose
+node "User laptop" <<device>> as Host {
+  node "Host operating system\nWindows / macOS / Linux" <<executionEnvironment>> as OS {
+    node "Web browser" <<executionEnvironment>> as Browser {
+      artifact "Angular JavaScript\n(downloaded client bundles)" as ClientJS
+    }
+    node "Docker Engine\nLinux container runtime" <<executionEnvironment>> as Docker {
+      node "frontend container\nNginx :80" <<executionEnvironment>> as Frontend {
+        artifact "Angular static files\nNginx proxy configuration" as WebFiles
+      }
+      node "recruitment container\nJVM 21 / HTTP :8080" <<executionEnvironment>> as R {
+        artifact "recruitment-service-1.0.0.jar" as RJar
+        artifact "CV PDFs\ncv-data named volume" as CV
+      }
+      node "notification container\nJVM 21 / HTTP :8081" <<executionEnvironment>> as N {
+        artifact "notification-service-1.0.0.jar" as NJar
+      }
+      node "rabbitmq container\nAMQP :5672" <<executionEnvironment>> as MQ {
+        artifact "RabbitMQ server\nDurable queue state: rabbit-data volume" as Rabbit
+      }
+      node "mysql container\nMySQL :3306" <<executionEnvironment>> as DB {
+        artifact "recruitment_q79 schema" as RSchema
+        artifact "notification_q79 schema" as NSchema
+      }
+    }
+  }
+}
+Browser -- Frontend : HTTP\n127.0.0.1:4300 mapped to :80
+Frontend -- R : HTTP /api\nprivate network :8080
+R -- N : authenticated HTTP\nprivate network :8081
+R -- MQ : AMQP :5672\npublish / confirms
+N -- MQ : AMQP :5672\ndelivery / acknowledgements
+R -- DB : JDBC :3306\nrecruitment account / schema
+N -- DB : JDBC :3306\nnotification account / schema
+note bottom of DB
+ Both schemas persist in mysql-data.
+ Database and broker ports are private by default.
+end note
+note top of Docker
+ Docker Desktop supplies a Linux VM on Windows/macOS.
+ Docker Engine runs Linux containers directly on Linux.
+end note
+legend bottom left
+ «device» = physical deployment node.
+ «executionEnvironment» = software runtime node.
+ Folded rectangle = deployed artifact; nesting identifies its deployment target.
+ Solid undirected line = communication path between runtime nodes.
+endlegend
+
+@enduml

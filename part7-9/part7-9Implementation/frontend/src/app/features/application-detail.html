@@ -1,0 +1,204 @@
+<div class="container screen-enter">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a
+      [routerLink]="
+        recruiter ? '/recruiter/applications' : '/candidate/applications'
+      "
+      >← {{ recruiter ? "Applicants" : "My applications" }}</a
+    >
+  </nav>
+  <app-error [message]="error()" />
+  @if (loading() && !application()) {
+    <p class="loading">Loading application…</p>
+  }
+  @if (application(); as a) {
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">
+          {{ recruiter ? "Candidate application" : "Your application" }}
+        </p>
+        <h1 tabindex="-1">{{ recruiter ? a.candidateName : a.jobTitle }}</h1>
+        <p>
+          {{ recruiter ? a.jobTitle : company()?.name }} · Applied
+          {{ date(a.submittedAt) }}
+        </p>
+      </div>
+      <app-status [value]="a.status" />
+    </div>
+    <div class="split">
+      <div class="stack">
+        <section class="card">
+          <h2>Application progress</h2>
+          <ol class="timeline">
+            @for (s of stages; track s) {
+              <li
+                [class.done]="reached(s)"
+                [class.current]="a.status === s"
+                [attr.aria-current]="a.status === s ? 'step' : null"
+              >
+                {{ label(s) }}
+              </li>
+            }
+          </ol>
+          @if (terminal()) {
+            <div class="info-banner">
+              <strong>{{ label(a.status) }}</strong>
+              <p>
+                This application is final. Its history and submitted documents
+                remain available.
+              </p>
+            </div>
+          }
+          <ul class="history">
+            @for (h of a.history; track $index) {
+              <li>
+                <div>
+                  <strong>{{ label(h.toStatus) }}</strong>
+                  @if (h.reason) {
+                    <p class="small muted">{{ h.reason }}</p>
+                  }
+                </div>
+                <time [attr.datetime]="h.occurredAt">{{
+                  date(h.occurredAt)
+                }}</time>
+              </li>
+            }
+          </ul>
+        </section>
+        <section class="card">
+          <h2>Submitted profile</h2>
+          <p class="small muted">
+            A snapshot of the profile shared when this application was
+            submitted.
+          </p>
+          @if (a.profileSnapshot; as p) {
+            <h3>{{ p.name }}</h3>
+            <p class="prose">{{ p.summary }}</p>
+            @for (
+              section of ["skills", "education", "experience"];
+              track section
+            ) {
+              <h3>{{ label(section) }}</h3>
+              <p class="prose">
+                {{
+                  section === "skills"
+                    ? p.skills
+                    : section === "education"
+                      ? p.education
+                      : p.experience
+                }}
+              </p>
+            }
+          }
+          <a class="button-secondary" [href]="'/api/cv/' + a.cvId + '/download'"
+            >Download submitted CV ↓</a
+          >
+          @if (a.coverLetter) {
+            <div class="divider"></div>
+            <h3>Cover letter</h3>
+            <p class="prose">{{ a.coverLetter }}</p>
+          }
+        </section>
+        <section class="card">
+          <div class="section-title">
+            <h2>Interviews</h2>
+            @if (recruiter && a.status === "INTERVIEW") {
+              <button
+                class="button-secondary"
+                (click)="schedule.set(!schedule())"
+              >
+                {{ schedule() ? "Hide form" : "＋ Schedule" }}
+              </button>
+            }
+          </div>
+          @for (i of interviews(); track i.id) {
+            <div
+              style="padding: 16px 0; border-bottom: 1px solid var(--border)"
+            >
+              <div class="actions" style="justify-content: space-between">
+                <a [routerLink]="['/interviews', i.id]"
+                  >{{ date(i.startsAt, i.timeZone) }} →</a
+                ><app-status [value]="i.status" />
+              </div>
+              <p class="small muted" style="margin: 6px 0 0">
+                {{ i.timeZone }} · {{ label(i.mode) }}
+              </p>
+            </div>
+          } @empty {
+            <p class="muted">No interviews have been scheduled.</p>
+          }
+          @if (schedule()) {
+            <div class="divider"></div>
+            <app-interview-form
+              [applicationId]="a.id"
+              (saved)="scheduled($event)"
+              (cancelled)="schedule.set(false)"
+            />
+          }
+        </section>
+      </div>
+      <aside class="card sticky-aside">
+        <h2>{{ recruiter ? "Next steps" : "Application details" }}</h2>
+        <p><a [routerLink]="['/jobs', a.jobId]">View job opening ↗</a></p>
+        @if (!terminal()) {
+          @if (recruiter) {
+            <p class="small muted">
+              Progress through each stage in order. Candidates receive an in-app
+              update.
+            </p>
+            <div class="field">
+              <label for="reason"
+                >Note or reason <span class="muted">(optional)</span></label
+              ><textarea
+                id="reason"
+                [formControl]="reason"
+                maxlength="1000"
+                style="min-height: 100px"
+              ></textarea>
+            </div>
+            @if (next(); as n) {
+              <button
+                class="button full"
+                appGlow
+                (click)="change(n)"
+                [disabled]="loading() || (n === 'OFFERED' && unresolved())"
+              >
+                Move to {{ label(n) }} →
+              </button>
+              @if (n === "OFFERED" && unresolved()) {
+                <p class="small muted" style="margin-top: 12px">
+                  Complete or cancel scheduled interviews before making an
+                  offer.
+                </p>
+              }
+            }
+            <div class="divider"></div>
+            <button
+              class="button-danger full"
+              (click)="change('REJECTED')"
+              [disabled]="loading()"
+            >
+              Reject application
+            </button>
+          } @else {
+            <p class="small muted">
+              You can withdraw while your application is in progress. You won’t
+              be able to apply again for the same opening.
+            </p>
+            <button
+              class="button-danger full"
+              (click)="change('WITHDRAWN')"
+              [disabled]="loading()"
+            >
+              Withdraw application
+            </button>
+          }
+        } @else {
+          <p class="small muted">
+            No further actions are available for this application.
+          </p>
+        }
+      </aside>
+    </div>
+  }
+</div>
