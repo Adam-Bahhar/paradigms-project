@@ -1,4 +1,5 @@
 #!/bin/sh
+(
 set -eu
 mysql -uroot -p"$MYSQL_ROOT_PASSWORD" <<EOSQL
 CREATE DATABASE IF NOT EXISTS recruitment_q79 CHARACTER SET utf8mb4;
@@ -8,3 +9,5 @@ CREATE USER IF NOT EXISTS 'notification'@'%' IDENTIFIED BY '$NOTIFICATION_DB_PAS
 GRANT ALL PRIVILEGES ON recruitment_q79.* TO 'recruitment'@'%';
 GRANT ALL PRIVILEGES ON notification_q79.* TO 'notification'@'%';
 EOSQL
+
+)
