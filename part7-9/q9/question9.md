@@ -18,7 +18,9 @@ The pipeline generates ephemeral credentials and starts isolated MySQL/RabbitMQ 
 
 The runner starts the frontend, Recruitment, Notification, MySQL and RabbitMQ containers. Health checks gate readiness. Postman runs the exported feature collection against the deployed HTTP entry point, then API security/concurrency checks and Playwright exercise the workflows and accessibility. An allowlisted report contains test counts and results without session headers or credentials. Reports are uploaded even when a check fails; the final cleanup removes the temporary containers and volumes.
 
-## 4. Deployment target and verification boundary
+## 4. Deployment target and verified result
 This is a temporary deployment to the GitHub runner's local Docker engine. It does not provide permanent public hosting and does not install a self-hosted runner on the owner's laptop. The same Compose application can be started locally on Windows or macOS using the README instructions.
 
-The workflow file implements the pipeline, but a successful remote run must be inspected before remote CI/CD execution is claimed verified. Local builds or a configured workflow alone do not establish that result. The progress record identifies the actual run evidence or remaining publication/access blocker.
+GitHub Actions run 47434048390 completed successfully for commit 37b453c918bca8faa9758fddca0806eb43e36167 on branch implementation/questions-7-9. The inspected run built and tested both services and Angular, built images, deployed them to the runner's Docker engine, passed Postman/API/browser verification, uploaded reports and removed the temporary deployment.
+
+Run evidence: https://github.com/Adam-Bahhar/paradigms-project/actions/runs/47434048390

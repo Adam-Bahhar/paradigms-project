@@ -122,3 +122,15 @@ Local release work is prepared. Across three consecutive continuation turns, rem
 ## Publication authorization — 4 December 2026
 
 Owner explicitly approved publishing Q7–Q9/workflow to a new GitHub branch and verifying the pipeline. Repository remains Adam-Bahhar/paradigms-project; main is unchanged. Current session has no repository connector tools and local gh is unauthenticated, so the GitHub CLI device authorization flow is pending. No credential or authorization code is stored in this record.
+
+## Remote CI execution — 5 December 2026
+
+GitHub CLI authentication succeeded as Adam-Bahhar. Published only the prepared stage/root entry/workflow to branch implementation/questions-7-9 (initial commit 943cb57); main and unrelated local Q1–Q6 edits remain untouched. First remote run 47433782095 failed during MySQL startup. Isolated init-script strict shell settings in a subshell for Linux sourcing semantics (37b453c); follow-up run 47434048390 is being inspected. No successful remote result is claimed yet.
+
+## Final remote verification — 5 December 2026
+
+- Run https://github.com/Adam-Bahhar/paradigms-project/actions/runs/47434048390 completed successfully for commit 37b453c918bca8faa9758fddca0806eb43e36167. Inspected GitHub job steps and downloaded the sanitized verification artifact.
+- 27 Java cases passed (19 unit, 8 real-MySQL integration); Angular unit tests/production build passed; Docker images built and deployed; 111 HTTP requests and 65 Postman assertions passed; API security/concurrency and 7 browser tests passed. Report upload and ephemeral deployment cleanup succeeded.
+- Fixed Linux init sourcing semantics in commit 37b453c after the initial failed run. No application requirement was removed.
+- Question 9 now includes the actual run reference. Final follow-up changes contain documentation/evidence only and use [skip ci] to avoid retesting unchanged application/workflow source.
+- Publication scope remains the new stage, workflow and README entry; main was not merged. Old web_app and Q1–Q6 preservation checks remain clean. Native macOS runtime remains untested.

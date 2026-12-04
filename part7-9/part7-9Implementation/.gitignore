@@ -10,3 +10,5 @@ playwright-report/
 *.local.json
 **/out-tsc/
 **/dist/
+
+evidence/remote-run-*/

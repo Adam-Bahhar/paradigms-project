@@ -2,22 +2,19 @@
   {
     "question": 7,
     "pages": 5,
-    "rasterImages": 0,
     "outOfPageText": [],
-    "syntaxError": false
+    "rasterImages": 0
   },
   {
     "question": 8,
     "pages": 5,
-    "rasterImages": 0,
     "outOfPageText": [],
-    "syntaxError": false
+    "rasterImages": 0
   },
   {
     "question": 9,
     "pages": 2,
-    "rasterImages": 0,
     "outOfPageText": [],
-    "syntaxError": false
+    "rasterImages": 0
   }
 ]

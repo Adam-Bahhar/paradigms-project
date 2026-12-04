@@ -1,0 +1,206 @@
+{
+  "java": [
+    {
+      "name": "ro.fils.notification.InboxIT",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "5.56"
+    },
+    {
+      "name": "ro.fils.notification.ConsumerTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.925"
+    },
+    {
+      "name": "ro.fils.recruitment.RecruitmentIT",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "7.139"
+    },
+    {
+      "name": "ro.fils.recruitment.CvStorageTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.304"
+    },
+    {
+      "name": "ro.fils.recruitment.OutboxTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.457"
+    },
+    {
+      "name": "ro.fils.recruitment.PatternTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.029"
+    },
+    {
+      "name": "ro.fils.recruitment.ReminderTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.148"
+    }
+  ],
+  "postman": {
+    "summary": {
+      "iterations": {
+        "executed": 1,
+        "errors": 0
+      },
+      "executedRequests": {
+        "executed": 111,
+        "errors": 0
+      },
+      "prerequestScripts": {
+        "executed": 66,
+        "errors": 0
+      },
+      "postresponseScripts": {
+        "executed": 65,
+        "errors": 0
+      },
+      "tests": {
+        "executed": 65,
+        "failed": 0,
+        "passed": 65,
+        "skipped": 0
+      },
+      "timeStats": {
+        "responseAverage": 25.47747747747748,
+        "responseMin": 5,
+        "responseMax": 150,
+        "responseStandardDeviation": 25.973599502463255
+      }
+    },
+    "runError": false
+  },
+  "browser": {
+    "startTime": "2026-12-04T22:04:55.647Z",
+    "duration": 43136.051,
+    "expected": 7,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "checks": {
+    "api-security-concurrency": [
+      {
+        "check": "email uniqueness is case insensitive",
+        "status": "passed"
+      },
+      {
+        "check": "company code is absent from ordinary reads",
+        "status": "passed"
+      },
+      {
+        "check": "other candidate cannot download private CV",
+        "status": "passed"
+      },
+      {
+        "check": "unreadable PDF is rejected",
+        "status": "passed"
+      },
+      {
+        "check": "wrong file type is rejected",
+        "status": "passed"
+      },
+      {
+        "check": "oversized PDF is rejected",
+        "status": "passed"
+      },
+      {
+        "check": "encrypted PDF is rejected",
+        "status": "passed"
+      },
+      {
+        "check": "exact 5 MiB parseable PDF is accepted",
+        "status": "passed"
+      },
+      {
+        "check": "stale job edit conflicts",
+        "status": "passed"
+      },
+      {
+        "check": "concurrent duplicate submission yields one success and one conflict",
+        "status": "passed"
+      },
+      {
+        "check": "other candidate cannot read application",
+        "status": "passed"
+      },
+      {
+        "check": "submitted CV bytes/reference survive current-CV replacement",
+        "status": "passed"
+      },
+      {
+        "check": "stage skipping rejected",
+        "status": "passed"
+      },
+      {
+        "check": "stale interview edit conflicts",
+        "status": "passed"
+      },
+      {
+        "check": "in-person interview retains a meaningful meeting location",
+        "status": "passed"
+      },
+      {
+        "check": "invalid interview zone/duration/past start rejected",
+        "status": "passed"
+      },
+      {
+        "check": "candidate response excludes feedback key",
+        "status": "passed"
+      },
+      {
+        "check": "offer blocked by scheduled interview",
+        "status": "passed"
+      },
+      {
+        "check": "future interview cannot be completed",
+        "status": "passed"
+      },
+      {
+        "check": "withdrawal atomically cancels scheduled interview",
+        "status": "passed"
+      },
+      {
+        "check": "terminal application rejects reapplication",
+        "status": "passed"
+      },
+      {
+        "check": "other candidate cannot mark notification read",
+        "status": "passed"
+      },
+      {
+        "check": "queue-to-inbox asynchronous delivery",
+        "status": "passed"
+      }
+    ],
+    "concurrency-results": {
+      "simultaneousCompanyCreation": "one company membership; second action conflicts",
+      "simultaneousCompanyJoin": "one membership; competing join conflicts",
+      "staleJobUpdates": "one success, one conflict",
+      "competingStageChanges": "one success, one conflict",
+      "schedulingVersusRejection": "terminal application has no scheduled interviews",
+      "schedulingVersusWithdrawal": "withdrawn application has no scheduled interviews",
+      "concurrentProfileEdits": "one success, one conflict"
+    }
+  }
+}

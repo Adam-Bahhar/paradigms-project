@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04",
+  "date": "2026-12-05",
   "Q7": {
     "services": "Independent Maven builds and owned schemas/accounts verified",
     "REST": "authenticated inbox facade exercised live",
@@ -19,14 +19,18 @@
   "Q9": {
     "workflow": "implemented; actionlint passes; allowlisted artifact summaries",
     "localPortableDeployment": "native extraction + Docker build/start passed",
-    "remoteRun": "NOT RUN: publication authorization and authenticated GitHub execution needed",
-    "PDF": "2 pages; explicitly records verification boundary"
+    "remoteRun": {
+      "result": "success",
+      "url": "https://github.com/Adam-Bahhar/paradigms-project/actions/runs/47434048390",
+      "commit": "37b453c918bca8faa9758fddca0806eb43e36167",
+      "javaCases": 27,
+      "postmanRequests": 111,
+      "postmanAssertions": 65,
+      "browserTests": 7
+    },
+    "PDF": "2 pages; actual successful run reference and UML activity diagram; bounds/render inspected"
   },
-  "remaining": [
-    "Publish authorized Q7\u2013Q9 changes and workflow using authenticated GitHub access",
-    "Inspect actual successful remote Actions run; fix any remote failures",
-    "Record remote run URL/result in Q9 PDF and progress before completion"
-  ],
+  "remaining": [],
   "limitations": [
     "Native macOS run not performed; Linux-container and image-platform compatibility inspected",
     "Local test results are not a guarantee of production security or instructor acceptance"

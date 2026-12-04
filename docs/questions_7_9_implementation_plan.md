@@ -1,6 +1,6 @@
 # Questions 7–9 — implementation master plan
 
-Date: 4 December 2026. Status: IMPLEMENTED LOCALLY; remote CI/CD verification pending publication and GitHub access. Acceptance evidence is recorded in questions_7_9_progress.md.
+Date: 4 December 2026. Status: IMPLEMENTED AND VERIFIED; local QA and remote GitHub Actions Docker deployment passed. Acceptance evidence and run link are recorded in questions_7_9_progress.md.
 
 This plan governs the new microservices application. It incorporates the approved Q1–Q6 business rules, the Q6 Recruitment/Notification service boundary, and the user's Editorial Navy choice. It does not change the existing monolith, its databases, or the submitted Q1–Q6 PDFs. Checkboxes represent planned work, never evidence of completion.
 
